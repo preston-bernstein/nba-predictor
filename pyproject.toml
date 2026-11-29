@@ -45,6 +45,7 @@ dev = [
   "types-requests",
   "types-jsonschema",
   "pip-tools",
+  "vulture>=2.14",
   "diff-cover>=9.0",
   "httpx>=0.27",
   "build",
