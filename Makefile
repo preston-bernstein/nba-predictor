@@ -33,7 +33,7 @@ COV_FLAGS = --cov=src --cov-branch --cov-context=test --cov-fail-under=$(COV_MIN
         test-cov test-cov-html test-cov-annotate test-cov-json test-cov-diff test-cov-gaps test-cov-gate \
         cov-open cov-clean \
         serve clean rebuild all \
-        dev dev-requirements lint type fmt \
+        dev lint type fmt \
         hooks check ci precommit \
         fetch-online fetch-offline features-offline train-offline \
 		pc
@@ -61,10 +61,6 @@ help:
 dev:
 	uv sync --locked
 	git config core.hooksPath .githooks
-
-dev-requirements:
-	$(PY) -m pip install -U pip pip-tools
-	pip-compile --generate-hashes --output-file=requirements-dev.txt requirements-dev.in
 
 # ---------- Deployment ----------
 

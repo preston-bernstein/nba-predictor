@@ -6,7 +6,7 @@
   "features": { "ghcr.io/devcontainers/features/common-utils:2": {} },
   "customizations": {
     "vscode": {
-      "settings": { "python.defaultInterpreterPath": "/usr/local/bin/python" },
+      "settings": { "python.defaultInterpreterPath": "/opt/venv/bin/python" },
       "extensions": ["ms-python.python", "ms-python.vscode-pylance"]
     }
   },
