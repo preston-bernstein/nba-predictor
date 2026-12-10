@@ -1,11 +1,5 @@
 {
   "extends": [
     "github>preston-bernstein/ci-workflows"
-  ],
-  "pip_requirements": {
-    "enabled": true,
-    "managerFilePatterns": [
-      "/^(requirements\\-dev\\.txt|requirements\\.txt)$/"
-    ]
-  }
+  ]
 }

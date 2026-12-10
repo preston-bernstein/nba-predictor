@@ -11,10 +11,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && useradd --create-home --uid 1000 app \
  && chown app:app /work
 
-COPY requirements.txt requirements-dev.txt* ./
-RUN pip install --no-cache-dir pip==25.0.1 && \
-    if [ -f requirements.txt ]; then pip install --no-cache-dir -r requirements.txt; fi && \
-    if [ -f requirements-dev.txt ]; then pip install --no-cache-dir -r requirements-dev.txt; fi
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv PATH=/opt/venv/bin:$PATH
+RUN pip install --no-cache-dir pip==25.0.1 uv==0.13.9
+COPY pyproject.toml uv.lock ./
+# fleet-logging is a private git dependency; the image never had it, and the app falls back to plain logging.
+RUN uv sync --frozen --no-install-project --no-install-package fleet-logging && chown -R app:app /opt/venv
 
 USER app
 COPY --chown=app:app . .
