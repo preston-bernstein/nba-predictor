@@ -66,7 +66,7 @@ KAFKA_BROKERS=localhost:29092 python -m src.events.consumer
 - A bad message goes to `game.updated.dlq` with `dlq-*` headers, then is committed. Bad means invalid JSON, a schema mismatch, a tied final score, or a team the predictor cannot use.
 - Other errors are retried with a growing delay (up to `KAFKA_MAX_RETRIES`, default 5). If they last, the consumer exits without committing, and a restart tries the message again.
 - Other settings: `KAFKA_GROUP_ID`, `KAFKA_TOPIC`, `KAFKA_DLQ_TOPIC`.
-- The event contract is in `nba-infra/kafka/README.md`. A copy of the schema is in `src/events/game.updated.v1.json`; a test checks it matches `tests/fixtures/game.updated.v1.json`.
+- The event contract is in `nba-infra/kafka/README.md`. The producer, nba-data-service, owns the schema. `src/events/game.updated.v1.json` is the one copy here, and a test fails if it differs from the producer's file at the pinned ref in `tests/unit/test_events_schema.py`.
 
 Integration tests need a broker: `KAFKA_TEST_BROKERS=localhost:29092 pytest -m integration`. They make and delete their own topics and groups.
 

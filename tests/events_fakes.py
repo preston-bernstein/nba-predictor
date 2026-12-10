@@ -9,7 +9,7 @@ from typing import Any
 
 from src.events.handler import Prediction
 
-SCHEMA_PATH = Path(__file__).resolve().parent / "fixtures" / "game.updated.v1.json"
+SCHEMA_PATH = Path(__file__).resolve().parents[1] / "src" / "events" / "game.updated.v1.json"
 
 
 def make_event(
