@@ -296,10 +296,6 @@ lxml==6.0.2 \
     --hash=sha256:fbc74f42c3525ac4ffa4b89cbdd00057b6196bcefe8bce794abd42d33a018092 \
     --hash=sha256:fe659f6b5d10fb5a17f00a50eb903eb277a71ee35df4615db573c069bcf967ac
     # via -r requirements.in
-mangum==0.20.0 \
-    --hash=sha256:0050447b60d832dcc45cc9d917c9e0f4e9174e2d9630f621d567510d51d286bd \
-    --hash=sha256:c945eadc41916f73b6086c0c69935ef4b1d23d27de8dc74ed47b20e204335407
-    # via -r requirements.in
 numpy==2.4.0 \
     --hash=sha256:009bd0ea12d3c784b6639a8457537016ce5172109e585338e11334f6a7bb88ee \
     --hash=sha256:02a2038eb27f9443a8b266a66911e926566b5a6ffd1a689b588f7f35b81e7dc3 \
@@ -913,7 +909,6 @@ typing-extensions==4.15.0 \
     #   anyio
     #   beautifulsoup4
     #   fastapi
-    #   mangum
     #   pydantic
     #   pydantic-core
     #   referencing
