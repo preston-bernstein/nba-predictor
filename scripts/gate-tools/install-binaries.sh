@@ -25,7 +25,7 @@ need() { command -v "$1" >/dev/null 2>&1 || die "missing tool: $1" 127; }
 
 fetch_verified() {
   local url="$1" sha="$2" out="$3"
-  curl --fail --silent --show-error --location --output "$out" "$url"
+  curl --fail --silent --show-error --location --retry 3 --retry-all-errors --connect-timeout 15 --output "$out" "$url"
   echo "$sha  $out" | sha256sum --check --status || die "checksum mismatch for $url"
 }
 
