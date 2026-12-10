@@ -17,41 +17,6 @@ from .br_parse import parse_games
 
 OUT_DIR = config.DATA_DIR
 
-# --- Local fallbacks to avoid ingest failures if normalizer isn't picked up ---
-# (Uppercased, single-spaced keys.)
-_FALLBACK_BR_FULL = {
-    "ATLANTA HAWKS": "ATL",
-    "BOSTON CELTICS": "BOS",
-    "BROOKLYN NETS": "BRK",
-    "CHARLOTTE HORNETS": "CHO",
-    "CHICAGO BULLS": "CHI",
-    "CLEVELAND CAVALIERS": "CLE",
-    "DALLAS MAVERICKS": "DAL",
-    "DENVER NUGGETS": "DEN",
-    "DETROIT PISTONS": "DET",
-    "GOLDEN STATE WARRIORS": "GSW",
-    "HOUSTON ROCKETS": "HOU",
-    "INDIANA PACERS": "IND",
-    "LOS ANGELES CLIPPERS": "LAC",
-    "LOS ANGELES LAKERS": "LAL",
-    "MEMPHIS GRIZZLIES": "MEM",
-    "MIAMI HEAT": "MIA",
-    "MILWAUKEE BUCKS": "MIL",
-    "MINNESOTA TIMBERWOLVES": "MIN",
-    "NEW ORLEANS PELICANS": "NOP",
-    "NEW YORK KNICKS": "NYK",
-    "OKLAHOMA CITY THUNDER": "OKC",
-    "ORLANDO MAGIC": "ORL",
-    "PHILADELPHIA 76ERS": "PHI",
-    "PHOENIX SUNS": "PHO",
-    "PORTLAND TRAIL BLAZERS": "POR",
-    "SACRAMENTO KINGS": "SAC",
-    "SAN ANTONIO SPURS": "SAS",
-    "TORONTO RAPTORS": "TOR",
-    "UTAH JAZZ": "UTA",
-    "WASHINGTON WIZARDS": "WAS",
-}
-
 # If we see a full label that ends with one of these nicknames, map to code.
 # (Longest first so “TRAIL BLAZERS” wins over “BLAZERS”.)
 _SUFFIX_NICK_TO_CODE: list[tuple[str, str]] = [
@@ -106,14 +71,10 @@ def _norm_team_label(raw: str) -> str:
     Strongly-normalize a team label to a BR code.
 
     Strategy:
-      1) exact BR full-name fallback
-      2) main normalizer.normalize_team
-      3) nickname suffix fallback ("Portland Trail Blazers", etc.)
+      1) main normalizer.normalize_team
+      2) nickname suffix fallback ("Portland Trail Blazers", etc.)
     """
     s = _clean_key(str(raw))
-
-    if s in _FALLBACK_BR_FULL:
-        return _FALLBACK_BR_FULL[s]
 
     try:
         return normalize_team(s)
