@@ -82,7 +82,7 @@ make test-cov
 make check          # fmt + lint + type + coverage gate
 ```
 
-Coverage runs produce HTML and XML reports. Use `make cov-open`, `make test-cov-gaps`, or `make test-cov-diff` for deeper inspection.
+Coverage runs produce HTML and XML reports. Use `make cov-open` or `make test-cov-diff` for deeper inspection.
 
 ## Layout
 
