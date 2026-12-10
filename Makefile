@@ -30,7 +30,7 @@ COV_FLAGS = --cov=src --cov-branch --cov-context=test --cov-fail-under=$(COV_MIN
 # ---- Phony ----
 .PHONY: default help pipeline fetch features train train-all \
         test test-verbose test-parallel \
-        test-cov test-cov-html test-cov-annotate test-cov-json test-cov-diff test-cov-gaps test-cov-gate \
+        test-cov test-cov-html test-cov-annotate test-cov-json test-cov-diff test-cov-gate \
         cov-open cov-clean \
         serve clean rebuild all \
         dev dev-requirements lint type fmt \
@@ -52,7 +52,6 @@ help:
 	@echo "  test-cov-annotate    - write annotated sources with '!' misses"
 	@echo "  test-cov-json        - write coverage.json"
 	@echo "  test-cov-diff        - changed-lines coverage vs $(COMPARE_BRANCH)"
-	@echo "  test-cov-gaps        - print uncovered files/lines/branches"
 	@echo "  cov-open             - open HTML coverage report"
 	@echo "  lint / type / fmt    - ruff, mypy, ruff format"
 	@echo "  OFFLINE=1            - use fixtures (no network/scraping); ideal for CI"
@@ -182,12 +181,6 @@ test-cov-json: $(MODEL)
 test-cov-diff: $(MODEL)
 	pytest -q $(COV_FLAGS) --cov-report=xml:coverage.xml
 	diff-cover coverage.xml --compare-branch=$(COMPARE_BRANCH) --fail-under=$(COV_MIN)
-
-# Human-friendly “what is still uncovered?” summary
-test-cov-gaps: $(MODEL)
-	coverage erase
-	pytest -q $(COV_FLAGS) --cov-report=xml:coverage.xml
-	$(PY) scripts/coverage_gaps.py
 
 test-cov-gate: $(MODEL)
 	coverage erase
