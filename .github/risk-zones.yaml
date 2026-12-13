@@ -11,6 +11,6 @@ high:
   - "pyproject.toml"
   - "uv.lock"
 medium:
-  - "src/service/**"
-  - "src/data/**"
-  - "src/model/**"
+  - "src/nba_predictor/service/**"
+  - "src/nba_predictor/data/**"
+  - "src/nba_predictor/model/**"

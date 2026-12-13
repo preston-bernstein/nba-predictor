@@ -8,18 +8,18 @@ from typing import Any
 import joblib
 import pandas as pd
 
-from src import config
-from src.domain.schema import FEATURE_ORDER
-from src.model import metrics as metrics_mod
-from src.model.datasets import (
+from nba_predictor import config
+from nba_predictor.domain.schema import FEATURE_ORDER
+from nba_predictor.model import metrics as metrics_mod
+from nba_predictor.model.datasets import (
     baseline_stats,
     load_features,
     pick_features,
     time_split,
     to_xy,
 )
-from src.model.models import get_models
-from src.model.select import persist_best_model, pick_best, write_metrics
+from nba_predictor.model.models import get_models
+from nba_predictor.model.select import persist_best_model, pick_best, write_metrics
 
 
 @dataclass(frozen=True)
@@ -40,7 +40,7 @@ class Trainer:
       - persist stable model path + write metrics
 
     You can override feats_path/art_dir for tests or experiments;
-    defaults come from src.config.
+    defaults come from nba_predictor.config.
     """
 
     def __init__(

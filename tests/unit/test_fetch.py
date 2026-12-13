@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-from src.data import fetch
-from src.data.fetch import _norm_team_label, years_span
+from nba_predictor.data import fetch
+from nba_predictor.data.fetch import _norm_team_label, years_span
 
 
 def test_clean_key_removes_zero_width_and_normalizes():
@@ -99,7 +99,7 @@ def test_cli_uses_year_span_by_default(monkeypatch):
 
 def test_every_br_full_name_maps_through_the_normalizer():
     # fetch.py keeps no team map of its own: the normalizer is the one source.
-    from src.domain.normalizer import BR_FULL
+    from nba_predictor.domain.normalizer import BR_FULL
 
     assert not hasattr(fetch, "_FALLBACK_BR_FULL")
     for full, code in BR_FULL.items():

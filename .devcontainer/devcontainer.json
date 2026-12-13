@@ -1,8 +1,8 @@
 {
   "name": "nba-predictor",
   "build": { "dockerfile": "../Dockerfile.dev", "context": ".." },
-  "workspaceFolder": "/workspaces/nba-predictor",
-  "containerEnv": { "PYTHONPATH": "/workspaces/nba-predictor" },
+  "workspaceFolder": "/workspaces/nba-predictor/src",
+  "containerEnv": { "PYTHONPATH": "/workspaces/nba-predictor/src" },
   "features": { "ghcr.io/devcontainers/features/common-utils:2": {} },
   "customizations": {
     "vscode": {

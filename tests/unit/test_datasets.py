@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.model import datasets as ds
-from src.model.datasets import load_features, time_split
+from nba_predictor.model import datasets as ds
+from nba_predictor.model.datasets import load_features, time_split
 
 
 def _mini_df():

@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 
-from src.service import deps as deps_mod
+from nba_predictor.service import deps as deps_mod
 
 
 def _mini_games_unsorted() -> pd.DataFrame:
@@ -99,7 +99,7 @@ def test_load_model_reads_and_caches(tmp_path, monkeypatch):
 def test_load_games_missing_file_logs_and_reraises(tmp_path, monkeypatch, caplog):
     monkeypatch.setattr(deps_mod.config, "GAMES", tmp_path / "does-not-exist.csv", raising=True)
 
-    with caplog.at_level("ERROR", logger="src.service.deps"), pytest.raises(OSError):
+    with caplog.at_level("ERROR", logger="nba_predictor.service.deps"), pytest.raises(OSError):
         deps_mod.load_games()
 
     assert any("failed to load games" in rec.message for rec in caplog.records)
@@ -108,7 +108,7 @@ def test_load_games_missing_file_logs_and_reraises(tmp_path, monkeypatch, caplog
 def test_load_model_missing_file_logs_and_reraises(tmp_path, monkeypatch, caplog):
     monkeypatch.setattr(deps_mod.config, "MODEL", tmp_path / "does-not-exist.joblib", raising=True)
 
-    with caplog.at_level("ERROR", logger="src.service.deps"), pytest.raises(OSError):
+    with caplog.at_level("ERROR", logger="nba_predictor.service.deps"), pytest.raises(OSError):
         deps_mod.load_model()
 
     assert any("failed to load model" in rec.message for rec in caplog.records)

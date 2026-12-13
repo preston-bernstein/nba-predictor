@@ -50,15 +50,15 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["src*"]
+where = ["src"]
+include = ["nba_predictor*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --tb=short --strict-markers --strict-config"
 xfail_strict = true
 filterwarnings = [
-  "error::DeprecationWarning:src.*",
+  "error::DeprecationWarning:nba_predictor.*",
   "ignore:.*The `disp` and `iprint` options of the L-BFGS-B solver are deprecated.*:DeprecationWarning:sklearn.linear_model._logistic",
 ]
 
@@ -82,7 +82,7 @@ ignore = []
 "tests/**" = ["S101", "ANN", "N803", "N806"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["src"]
+known-first-party = ["nba_predictor"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -114,7 +114,7 @@ ignore_missing_imports = true
 
 [tool.coverage.run]
 branch = true
-source = ["src"]
+source = ["nba_predictor"]
 
 [tool.coverage.report]
 # The script entry-point guard runs only when the module is executed, never under pytest.
@@ -137,9 +137,15 @@ min_confidence = 60
 exclude-newer = "7 days"
 
 # Mutation testing on changed files only (core-logic pack, rule cl-mutation-changed).
-# Known limit: mutmut 3.10 stops with "Module name starts with `src.`" because the top-level package here is named
-# `src`. A run needs the package renamed first, which also changes the uvicorn command in home-infra.
 [tool.mutmut]
-source_paths = ["src"]
-also_copy = ["src"]
-pytest_add_cli_args_test_selection = ["tests/", "-p", "no:randomly", "-n0"]
+source_paths = ["src/nba_predictor"]
+also_copy = ["src", "tests"]
+# The mutants copy holds only src and tests, so the tests that read repo files (Dockerfile, git, pyproject) are skipped.
+pytest_add_cli_args_test_selection = [
+  "tests/",
+  "--ignore=tests/unit/test_dockerfile.py",
+  "--ignore=tests/unit/test_no_private_infra.py",
+  "--ignore=tests/unit/test_package_layout.py",
+  "--ignore=tests/unit/test_no_kafka.py",
+  "-p", "no:randomly", "-n0",
+]

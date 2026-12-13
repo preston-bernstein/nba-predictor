@@ -1,8 +1,8 @@
 import pandas as pd
 from fastapi.testclient import TestClient
 
-from src.service import routes as routes_mod
-from src.service.app import app
+from nba_predictor.service import routes as routes_mod
+from nba_predictor.service.app import app
 
 API_PREFIX = "/v1"
 
@@ -145,7 +145,7 @@ def test_predict_model_load_failure_is_logged(monkeypatch, caplog):
     monkeypatch.setattr(routes_mod, "load_model", boom, raising=True)
 
     client = TestClient(app, raise_server_exceptions=False)
-    with caplog.at_level("ERROR", logger="src.service.routes"):
+    with caplog.at_level("ERROR", logger="nba_predictor.service.routes"):
         r = client.get(f"{API_PREFIX}/predict", params={"home": "NYK", "away": "BOS"})
     assert r.status_code == 500
     assert any("failed to load model" in rec.message for rec in caplog.records)
@@ -166,7 +166,7 @@ def test_predict_predict_proba_failure_is_logged(monkeypatch, caplog):
     monkeypatch.setattr(routes_mod, "load_model", lambda: BoomingModel(), raising=True)
 
     client = TestClient(app, raise_server_exceptions=False)
-    with caplog.at_level("ERROR", logger="src.service.routes"):
+    with caplog.at_level("ERROR", logger="nba_predictor.service.routes"):
         r = client.get(f"{API_PREFIX}/predict", params={"home": "NYK", "away": "BOS"})
     assert r.status_code == 500
     assert any("predict_proba failed" in rec.message for rec in caplog.records)

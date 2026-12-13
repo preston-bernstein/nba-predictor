@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.model.trainer import Trainer, TrainSettings
+from nba_predictor.model.trainer import Trainer, TrainSettings
 
 
 def _mini_features_df():

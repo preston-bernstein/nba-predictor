@@ -1,13 +1,13 @@
 # Dependency contract (core-logic pack: cl-core-no-io, cl-deps-inward, cl-feature-independence, cl-no-cycles).
 # Run it: `uv run lint-imports`.
 #
-# Core: src.domain (team-name normalizer, Elo, feature building, column schema). Pandas and numpy maths only.
-# Shared edge setup: src.config (paths and environment) and src.observability (logging).
-# Features: src.data (scrape and fetch), src.model (train and select), src.service (FastAPI). Each is an edge.
+# Core: nba_predictor.domain (team-name normalizer, Elo, feature building, column schema). Pandas and numpy maths only.
+# Shared edge setup: nba_predictor.config (paths and environment) and nba_predictor.observability (logging).
+# Features: nba_predictor.data (scrape and fetch), nba_predictor.model (train and select), nba_predictor.service (FastAPI). Each is an edge.
 # import-linter cannot ban a single-file stdlib module such as os or shutil; the core stays clear of them by review.
 [importlinter]
 root_packages =
-    src
+    nba_predictor
     requests
     joblib
     fastapi
@@ -20,13 +20,13 @@ include_external_packages = True
 name = cl-core-no-io: the core imports no I/O library and no edge module
 type = forbidden
 source_modules =
-    src.domain
+    nba_predictor.domain
 forbidden_modules =
-    src.service
-    src.data
-    src.model
-    src.observability
-    src.config
+    nba_predictor.service
+    nba_predictor.data
+    nba_predictor.model
+    nba_predictor.observability
+    nba_predictor.config
     requests
     joblib
     fastapi
@@ -38,24 +38,24 @@ forbidden_modules =
 name = cl-deps-inward: features use config and logging, all use the core, never back
 type = layers
 layers =
-    src.service | src.data | src.model
-    src.observability | src.config
-    src.domain
+    nba_predictor.service | nba_predictor.data | nba_predictor.model
+    nba_predictor.observability | nba_predictor.config
+    nba_predictor.domain
 
 [importlinter:contract:cl-feature-independence]
 name = cl-feature-independence: the service, data and model features do not import each other
 type = independence
 modules =
-    src.service
-    src.data
-    src.model
+    nba_predictor.service
+    nba_predictor.data
+    nba_predictor.model
 
 [importlinter:contract:cl-no-cycles]
 name = cl-no-cycles: sibling modules do not import each other in a loop
 type = acyclic_siblings
 ancestors =
-    src
-    src.domain
-    src.data
-    src.model
-    src.service
+    nba_predictor
+    nba_predictor.domain
+    nba_predictor.data
+    nba_predictor.model
+    nba_predictor.service

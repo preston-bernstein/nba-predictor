@@ -7,7 +7,7 @@ import shutil
 from collections.abc import Mapping
 from pathlib import Path
 
-from src import config
+from nba_predictor import config
 
 from .metrics import selection_key  # (roc_auc (NaN→-inf), accuracy)
 

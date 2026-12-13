@@ -8,7 +8,7 @@ from typing import Annotated
 import numpy as np
 from fastapi import APIRouter, Depends
 
-from src.domain.schema import FEATURE_ORDER
+from nba_predictor.domain.schema import FEATURE_ORDER
 
 from . import deps
 from .errors import unprocessable  # tiny helper -> HTTP 422

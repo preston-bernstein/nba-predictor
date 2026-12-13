@@ -5,8 +5,8 @@ import pandas as pd
 import pytest
 from pytest import raises
 
-from src.service import core as core_mod
-from src.service.core import compute_matchup_deltas
+from nba_predictor.service import core as core_mod
+from nba_predictor.service.core import compute_matchup_deltas
 
 
 def make_games():

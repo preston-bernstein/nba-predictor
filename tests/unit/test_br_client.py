@@ -1,7 +1,7 @@
 import pytest
 import requests
 
-from src.data.br_client import fetch_season_html
+from nba_predictor.data.br_client import fetch_season_html
 
 
 class DummyResp:

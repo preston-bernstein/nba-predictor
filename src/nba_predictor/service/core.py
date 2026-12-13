@@ -3,8 +3,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from src.domain.elo import add_elo
-from src.domain.transform import MINP, ROLL
+from nba_predictor.domain.elo import add_elo
+from nba_predictor.domain.transform import MINP, ROLL
 
 
 def _last_rest_days(df: pd.DataFrame, team: str) -> int | None:

@@ -9,9 +9,9 @@ import numpy as np
 import numpy.typing as npt
 import pandas as pd
 
-from src import config
-from src.domain.normalizer import TeamNormalizeError, canonical_name, normalize_team
-from src.domain.schema import REQUIRED_GAME_COLS
+from nba_predictor import config
+from nba_predictor.domain.normalizer import TeamNormalizeError, canonical_name, normalize_team
+from nba_predictor.domain.schema import REQUIRED_GAME_COLS
 
 from . import core
 

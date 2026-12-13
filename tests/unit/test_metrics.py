@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.model import metrics as metrics_mod
+from nba_predictor.model import metrics as metrics_mod
 
 
 class _DummyModel:

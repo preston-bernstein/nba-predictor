@@ -16,12 +16,12 @@ def _run(code: str) -> subprocess.CompletedProcess[str]:
 
 
 def test_fetch_imports_without_fleet_logging():
-    result = _run("import src.data.fetch")
+    result = _run("import nba_predictor.data.fetch")
     assert result.returncode == 0, result.stderr
 
 
 def test_fetch_help_runs_without_fleet_logging():
-    code = "from src.data import fetch; fetch._cli(['--help'])"
+    code = "from nba_predictor.data import fetch; fetch._cli(['--help'])"
     result = _run(code)
     assert result.returncode == 0, result.stderr
     assert "--seasons" in result.stdout
@@ -29,7 +29,8 @@ def test_fetch_help_runs_without_fleet_logging():
 
 def test_fallback_logs_one_json_line_with_pack_fields():
     code = (
-        "from src.observability.logging import setup; import logging; setup(); logging.info('hi')"
+        "from nba_predictor.observability.logging import setup; "
+        "import logging; setup(); logging.info('hi')"
     )
     result = _run(code)
     lines = [ln for ln in result.stderr.splitlines() + result.stdout.splitlines() if ln.strip()]
@@ -43,7 +44,7 @@ def test_fallback_logs_one_json_line_with_pack_fields():
 def test_json_formatter_includes_exception_text():
     import logging
 
-    from src.observability.logging import _JsonFormatter
+    from nba_predictor.observability.logging import _JsonFormatter
 
     try:
         raise ValueError("boom")

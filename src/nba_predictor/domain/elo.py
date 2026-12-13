@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from src.domain.schema import REQUIRED_GAME_COLS
+from nba_predictor.domain.schema import REQUIRED_GAME_COLS
 
 logger = logging.getLogger(__name__)
 
