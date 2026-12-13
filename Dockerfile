@@ -15,7 +15,8 @@ RUN uv sync --frozen --no-dev --no-install-project --no-install-package fleet-lo
 
 USER 1000:1000
 COPY --chown=1000:1000 src ./src
+ENV PYTHONPATH=/work/src
 
 ENV PORT=5000
 EXPOSE 5000
-CMD ["uvicorn", "src.service.app:app", "--host", "0.0.0.0", "--port", "5000"]
+CMD ["uvicorn", "nba_predictor.service.app:app", "--host", "0.0.0.0", "--port", "5000"]

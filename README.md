@@ -34,7 +34,7 @@ make pipeline
 
 Or run each step:
 
-- Fetch: `make fetch` (or `python -m src.data.fetch --seasons 2024 2025`) writes `data_cache/games.csv`. Seasons are end years, so 2025 means 2024-25. With no `--seasons`, it fetches 2019 to 2025.
+- Fetch: `make fetch` (or `python -m nba_predictor.data.fetch --seasons 2024 2025`) writes `data_cache/games.csv`. Seasons are end years, so 2025 means 2024-25. With no `--seasons`, it fetches 2019 to 2025.
 - Features: `make features` writes rolling form, rest days, and Elo deltas to `data_cache/features.csv`.
 - Train: `make train MODELS="logreg rf"` writes `artifacts/model-<name>.joblib` for each model, copies the best one to `artifacts/model.joblib`, and writes `artifacts/metrics.json`. The best model has the highest ROC-AUC, then accuracy.
 
@@ -46,10 +46,10 @@ Start the service locally:
 
 ```bash
 make serve
-# uvicorn src.service.app:app --reload   (port 8000)
+# uvicorn nba_predictor.service.app:app --reload   (port 8000)
 ```
 
-To match the deployed port, run `uvicorn src.service.app:app --port 5000`.
+To match the deployed port, run `uvicorn nba_predictor.service.app:app --port 5000`.
 
 Endpoints:
 
@@ -70,7 +70,7 @@ Nothing retrains the model on a schedule. The deployed model comes from files co
 3. Restart the `predictor` service.
 4. Check: `GET /v1/predict?home=DEN&away=LAL` from a container on the same network.
 
-The production image has no `fleet-logging`, so `python -m src.data.fetch` fails in it with an import error. Run the fetch step outside the production image. The image has no Makefile, so call `python -m src.data.features` and `python -m src.model.train --models logreg rf` directly.
+The production image has no `fleet-logging`, so `python -m nba_predictor.data.fetch` fails in it with an import error. Run the fetch step outside the production image. The image has no Makefile, so call `python -m nba_predictor.data.features` and `python -m nba_predictor.model.train --models logreg rf` directly.
 
 ## Tests and QA
 
@@ -97,7 +97,7 @@ The git hook in `.githooks/pre-commit` runs the same command.
 ## Layout
 
 ```
-src/
+src/nba_predictor/
   config.py           # paths, file names, and feature order (env overridable)
   data/               # scraping and feature engineering
   model/              # training and model selection

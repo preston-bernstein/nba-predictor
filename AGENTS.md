@@ -14,9 +14,9 @@ A Python 3.12 FastAPI service that serves NBA win probabilities. A pipeline in t
 
 ## Layout
 
-- `src/config.py`: paths and file names. `src/domain`: the core (team-name normalizer, Elo, feature building, column schema). It does no I/O and imports no edge module; `.importlinter` enforces it (`uv run lint-imports`).
-- `src/data`: scraping and feature engineering. `src/model`: training and model selection.
-- `src/service`: FastAPI app and routes. `src/observability`: logging setup.
+- `src/nba_predictor/config.py`: paths and file names. `src/nba_predictor/domain`: the core (team-name normalizer, Elo, feature building, column schema). It does no I/O and imports no edge module; `.importlinter` enforces it (`uv run lint-imports`).
+- `src/nba_predictor/data`: scraping and feature engineering. `src/nba_predictor/model`: training and model selection.
+- `src/nba_predictor/service`: FastAPI app and routes. `src/nba_predictor/observability`: logging setup.
 - `tests/unit`: unit tests. `tests/fixtures`: small CSVs and a model for offline runs.
 - `scripts/`: `gates.sh`, dev container setup. `Dockerfile` is the runtime image. `Dockerfile.dev` is the dev image.
 - `data_cache/` and `artifacts/` are generated. Do not commit them.
@@ -27,10 +27,10 @@ core, python-uv, docker, shell, github-actions, writing, logging and layout. Pac
 
 ## Rules
 
-- Reuse before you write. Search `src/` for an existing function first.
+- Reuse before you write. Search `src/nba_predictor/` for an existing function first.
 - A behavior change ships with a test that fails without it. Coverage must stay at or above the gate (95%).
 - Fail loudly. Raise an error with context. Never swallow one.
-- Log through `src/observability/logging.py`. No bare `print(`. Never log secrets.
+- Log through `src/nba_predictor/observability/logging.py`. No bare `print(`. Never log secrets.
 - Pin every Docker image by version and digest. The final stage runs as a non-root numeric `USER`.
 - Pin every GitHub Action to a full SHA, with `persist-credentials: false` on checkout.
 - Waivers (`.layout-allow`, `.supply-chain-allow`) each need a reason and may only shrink. Never edit a limit to make a run pass. Fix the code.

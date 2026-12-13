@@ -2,8 +2,8 @@ import json
 
 import pandas as pd
 
-from src import config as config_mod
-from src.model import train as train_mod
+from nba_predictor import config as config_mod
+from nba_predictor.model import train as train_mod
 
 
 def test_train_writes_artifacts(tmp_path, monkeypatch):

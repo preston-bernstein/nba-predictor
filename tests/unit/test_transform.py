@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.domain.transform import build_features_df
+from nba_predictor.domain.transform import build_features_df
 
 
 def _mini_games():

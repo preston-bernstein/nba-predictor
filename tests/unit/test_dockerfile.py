@@ -35,5 +35,5 @@ def test_installs_no_dev_dependencies_and_no_build_tools() -> None:
 
 def test_starts_the_service_on_port_5000() -> None:
     text = _text()
-    assert "src.service.app:app" in text
+    assert "nba_predictor.service.app:app" in text
     assert "5000" in text

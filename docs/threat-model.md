@@ -31,7 +31,7 @@ It runs in a private cluster, and the deployment manifests live outside this rep
 - E4 FastAPI built-in routes (`/docs`, `/redoc`, `/openapi.json`). Same callers. Public API description only.
 - E5 Files on the two data volumes (`games.csv`, `features.csv`, `model.joblib`). Written by hand by the owner, then
   read by the service. Trust boundary: the service trusts whatever is in those files.
-- E6 Basketball-Reference season pages, fetched by `src/data/fetch.py` over HTTPS. Upstream HTML is untrusted and is
+- E6 Basketball-Reference season pages, fetched by `src/nba_predictor/data/fetch.py` over HTTPS. Upstream HTML is untrusted and is
   parsed into the games file. The pipeline runs by hand on a dev machine, not in the service.
 - E7 CI triggers: pull requests and pushes to `main`, run by `.github/workflows/ci.yaml`. Branch code runs with the
   CI secrets loaded. Pull requests from forks get no secrets.
@@ -55,16 +55,16 @@ It runs in a private cluster, and the deployment manifests live outside this rep
 - T14 (E9, information disclosure) A commit leaks a hostname, address or secret in the public repo.
 
 ## Mitigations
-- T1 mitigated: `src/service/schemas.py` types the query, `src/domain/normalizer.py` maps teams to known codes, and `src/service/errors.py` turns bad input into a 422; tests in `tests/unit/test_service_routes.py` and `tests/unit/test_normalizer.py`.
+- T1 mitigated: `src/nba_predictor/service/schemas.py` types the query, `src/nba_predictor/domain/normalizer.py` maps teams to known codes, and `src/nba_predictor/service/errors.py` turns bad input into a 422; tests in `tests/unit/test_service_routes.py` and `tests/unit/test_normalizer.py`.
 - T2 open: no rate limit, no response cache, and no cap on concurrent work in the app. Medium impact, because one replica serves one internal caller and the cluster sets CPU and memory limits (see the nba predictor manifest in the private deployment repo). Fix: cache the Elo table per games file, and limit requests per caller at the proxy.
 - T3 accepted risk: the data is public sports statistics, and the deployment admits only the one calling service to the port through a cluster network policy kept in the private deployment repo, so an in-app login would add little.
 - T4 accepted risk: the messages show only team names and a missing-key name, all of which come from public data or from the caller's own input.
-- T5 mitigated: `src/observability/logging.py` writes each record as one JSON object, which escapes newlines, tested in `tests/unit/test_logging_fallback.py`.
+- T5 mitigated: `src/nba_predictor/observability/logging.py` writes each record as one JSON object, which escapes newlines, tested in `tests/unit/test_logging_fallback.py`.
 - T6 accepted risk: the routes describe only the three public endpoints, and the code is public too.
-- T7 open: `src/service/deps.py` calls `joblib.load` with no hash or signature check, and a pickle can run code on load. High impact if the volume is writable by an attacker, but only the owner writes it and the service cannot write it. Fix: record a SHA-256 of the model in the deploy step and check it before load, or move to a non-pickle format.
-- T8 accepted risk: `src/service/deps.py` checks that the required columns exist, but not the values; a writer who can change the games file can also change the model, and the owner controls both.
-- T9 mitigated: `src/data/br_parse.py` keeps only tables with the required columns, drops rows with missing dates or scores, and coerces scores to integers, tested in `tests/unit/test_br_parse.py`.
-- T10 open: nothing checks score ranges, duplicate games or sudden shifts before training. Low impact, because the run is manual and the owner reads the metrics. Fix: add range and duplicate checks to `src/data/fetch.py` and fail the run on a violation.
+- T7 open: `src/nba_predictor/service/deps.py` calls `joblib.load` with no hash or signature check, and a pickle can run code on load. High impact if the volume is writable by an attacker, but only the owner writes it and the service cannot write it. Fix: record a SHA-256 of the model in the deploy step and check it before load, or move to a non-pickle format.
+- T8 accepted risk: `src/nba_predictor/service/deps.py` checks that the required columns exist, but not the values; a writer who can change the games file can also change the model, and the owner controls both.
+- T9 mitigated: `src/nba_predictor/data/br_parse.py` keeps only tables with the required columns, drops rows with missing dates or scores, and coerces scores to integers, tested in `tests/unit/test_br_parse.py`.
+- T10 open: nothing checks score ranges, duplicate games or sudden shifts before training. Low impact, because the run is manual and the owner reads the metrics. Fix: add range and duplicate checks to `src/nba_predictor/data/fetch.py` and fail the run on a violation.
 - T11 mitigated: `.github/workflows/ci.yaml` sets `contents: read`, pins every action to a commit SHA and turns off checkout credentials, and `.github/workflows/workflow-lint.yml` lints the workflows with the shared linter and the `gha` gate. Residual risk: a branch in this repo still sees the secrets, which is fine for a single owner (`.github/CODEOWNERS`).
 - T12 mitigated: `uv.lock` pins every Python package, `Dockerfile` pins the base image by digest and the tool versions, `renovate.json` and `.github/dependabot.yml` propose updates, and `scripts/gates.sh` runs the pinned gate bundle, including the Docker and Python gates; `tests/unit/test_dockerfile.py` checks the image rules.
 - T13 mitigated: `Dockerfile` installs runtime packages only and runs as a numeric non-root user, tested in `tests/unit/test_dockerfile.py`; the cluster also drops capabilities and sets a read-only root filesystem, which is set in the private deployment repo.

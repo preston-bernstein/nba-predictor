@@ -2,8 +2,8 @@ import logging
 
 import pandas as pd
 
-from src import config
-from src.domain.transform import build_features_df  # <- the pure transformer
+from nba_predictor import config
+from nba_predictor.domain.transform import build_features_df  # <- the pure transformer
 
 IN_PATH = config.GAMES
 OUT_PATH = config.FEATS

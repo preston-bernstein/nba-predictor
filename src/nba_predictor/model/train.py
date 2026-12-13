@@ -3,8 +3,8 @@ from __future__ import annotations
 import argparse
 import sys
 
-from src import config
-from src.model.trainer import Trainer, TrainSettings
+from nba_predictor import config
+from nba_predictor.model.trainer import Trainer, TrainSettings
 
 
 def main(models: list[str] | None = None) -> None:

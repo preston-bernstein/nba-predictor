@@ -1,6 +1,6 @@
 import pytest
 
-from src.data.br_parse import parse_games
+from nba_predictor.data.br_parse import parse_games
 
 HTML = """
 <table>
@@ -71,7 +71,7 @@ def test_parse_games_raises_when_table_missing_required_columns():
     """
     from pytest import raises
 
-    from src.data.br_parse import parse_games
+    from nba_predictor.data.br_parse import parse_games
 
     with raises(ValueError, match="No game tables found"):
         parse_games(HTML_BAD)

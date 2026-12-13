@@ -4,11 +4,11 @@ from typing import Final
 
 import pandas as pd
 
-from src.domain.elo import add_elo
+from nba_predictor.domain.elo import add_elo
 
 # One normalizer for train time and serve time.
-from src.domain.normalizer import TeamNormalizeError, normalize_team
-from src.domain.schema import REQUIRED_GAME_COLS
+from nba_predictor.domain.normalizer import TeamNormalizeError, normalize_team
+from nba_predictor.domain.schema import REQUIRED_GAME_COLS
 
 ROLL: Final[int] = 10
 MINP: Final[int] = 3

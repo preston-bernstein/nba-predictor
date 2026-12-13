@@ -8,9 +8,9 @@ from collections.abc import Iterable
 
 import pandas as pd
 
-from src import config
-from src.domain.normalizer import TeamNormalizeError, normalize_team
-from src.observability.logging import setup as setup_logging
+from nba_predictor import config
+from nba_predictor.domain.normalizer import TeamNormalizeError, normalize_team
+from nba_predictor.observability.logging import setup as setup_logging
 
 from .br_client import fetch_season_html
 from .br_parse import parse_games
@@ -139,7 +139,7 @@ def main(seasons: list[int]) -> None:
 
 def _cli(argv: list[str] | None = None) -> None:
     # This module doubles as a standalone CLI entry point (`python -m
-    # src.data.fetch`, wired to `make fetch`), so it configures logging here
+    # nba_predictor.data.fetch`, wired to `make fetch`), so it configures logging here
     # rather than at import time -- importing this module as a library (e.g.
     # from tests or another package) must never install a handler.
     setup_logging()

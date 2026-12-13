@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.service.errors import register_handlers
+from nba_predictor.service.errors import register_handlers
 
 
 def _make_app(raises: Exception) -> FastAPI:
@@ -18,7 +18,7 @@ def _make_app(raises: Exception) -> FastAPI:
 def test_value_error_handler_returns_422_and_logs(caplog):
     client = TestClient(_make_app(ValueError("bad domain input")))
 
-    with caplog.at_level("WARNING", logger="src.service.errors"):
+    with caplog.at_level("WARNING", logger="nba_predictor.service.errors"):
         r = client.get("/boom")
 
     assert r.status_code == 422
@@ -29,7 +29,7 @@ def test_value_error_handler_returns_422_and_logs(caplog):
 def test_key_error_handler_returns_400_and_logs(caplog):
     client = TestClient(_make_app(KeyError("team_code")))
 
-    with caplog.at_level("WARNING", logger="src.service.errors"):
+    with caplog.at_level("WARNING", logger="nba_predictor.service.errors"):
         r = client.get("/boom")
 
     assert r.status_code == 400

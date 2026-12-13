@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from src.model.select import persist_best_model, pick_best, write_metrics
+from nba_predictor.model.select import persist_best_model, pick_best, write_metrics
 
 
 def test_pick_best_prefers_auc_then_accuracy():

@@ -1,6 +1,6 @@
 import pytest
 
-from src.model.models import REGISTRY, get_models
+from nba_predictor.model.models import REGISTRY, get_models
 
 
 def test_get_models_happy_path():

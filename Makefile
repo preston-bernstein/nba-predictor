@@ -25,7 +25,7 @@ FIX_FEATS := $(FIX_DIR)/features_mini.csv
 FIX_MODEL := $(FIX_DIR)/model_mini.joblib
 
 # Coverage flags (branch coverage + per-test dynamic contexts)
-COV_FLAGS = --cov=src --cov-branch --cov-context=test --cov-fail-under=$(COV_MIN)
+COV_FLAGS = --cov=nba_predictor --cov-branch --cov-context=test --cov-fail-under=$(COV_MIN)
 
 # ---- Phony ----
 .PHONY: default help pipeline fetch features train train-all \
@@ -124,15 +124,15 @@ else  # ----------- ONLINE (default local) -----------
 fetch: fetch-online
 fetch-online: $(DATA)
 $(DATA):
-	$(PY) -m src.data.fetch --seasons $(SEASONS)
+	$(PY) -m nba_predictor.data.fetch --seasons $(SEASONS)
 
 features: $(FEATS)
 $(FEATS): $(DATA)
-	$(PY) -m src.data.features
+	$(PY) -m nba_predictor.data.features
 
 train: $(MODEL)
 $(MODEL): $(FEATS)
-	$(PY) -m src.model.train --models $(MODELS)
+	$(PY) -m nba_predictor.model.train --models $(MODELS)
 
 endif
 
@@ -181,7 +181,7 @@ test-cov-diff: $(MODEL)
 test-cov-gate: $(MODEL)
 	coverage erase
 	pytest -vv -ra -n auto \
-	  --cov=src --cov-branch --cov-context=test \
+	  --cov=nba_predictor --cov-branch --cov-context=test \
 	  --cov-report=term-missing:skip-covered \
 	  --cov-report=html:coverage_html \
 	  --cov-report=xml:coverage.xml \
@@ -196,7 +196,7 @@ cov-clean:
 
 # ---------- Service ----------
 serve: $(MODEL)
-	uvicorn src.service.app:app --reload
+	uvicorn nba_predictor.service.app:app --reload
 
 # ---------- QA ----------
 lint:

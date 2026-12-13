@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.data import fetch as fetch_mod
+from nba_predictor.data import fetch as fetch_mod
 
 HTML = """
 <table>
