@@ -17,3 +17,4 @@ delta_elo  # unused variable (src/service/schemas.py:39)
 as_of  # unused variable (src/service/schemas.py:45)
 predict  # unused function (src/service/routes.py:63), a FastAPI route
 prob_home_win  # unused variable (src/service/schemas.py:46), a response field
+format  # unused method (src/observability/logging.py), a logging.Formatter hook the stdlib calls
