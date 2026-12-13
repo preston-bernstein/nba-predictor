@@ -6,15 +6,13 @@ Python 3.12 service that serves NBA win probabilities over HTTP (FastAPI). A pip
 
 ## Where it runs
 
-It runs as the `predictor` Deployment in the `nba` namespace of the Kubernetes platform. The manifests are in `home-infra`, folder `kubernetes/apps/nba/`.
+It ships as a container image. The deployment manifests are kept outside this repo.
 
 - One replica. Port 5000. Health check: `GET /v1/health`.
-- Image: `zot.k8s.houseoflight.dev/nba/predictor`, built from `Dockerfile` in the cluster by `kubernetes/build/build.sh nba/predictor <checkout>` in `home-infra`. The manifest pins the image by digest.
-- Data: two Longhorn volumes, `predictor-data-cache` at `/work/data_cache` and `predictor-artifacts` at `/work/artifacts`. Env vars `NBA_DATA_DIR` and `NBA_ART_DIR` point at them.
-- Caller: the `api` service of `nba-analytics-hub`. It reads `PREDICTOR_SERVICE_URL`, which the cluster sets to `http://predictor:5000`. The code default is `http://localhost:5000`.
-- Network: a Cilium policy admits only `api` to port 5000.
-
-The apps VM and its compose stack (`nba-infra`) no longer run this service. `nba-infra` is archived.
+- Image: `<registry>/nba/predictor`, built from `Dockerfile`. Pin the image by digest in your deployment.
+- Data: two volumes, one mounted at `/work/data_cache` and one at `/work/artifacts`. Env vars `NBA_DATA_DIR` and `NBA_ART_DIR` point at them.
+- Caller: the `api` service of `nba-analytics-hub`. It reads `PREDICTOR_SERVICE_URL`, which the deployment sets to `http://predictor:5000`. The code default is `http://localhost:5000`.
+- Network: admit only `api` to port 5000.
 
 ## Setup
 
@@ -51,7 +49,7 @@ make serve
 # uvicorn src.service.app:app --reload   (port 8000)
 ```
 
-To match the port the cluster uses, run `uvicorn src.service.app:app --port 5000`.
+To match the deployed port, run `uvicorn src.service.app:app --port 5000`.
 
 Endpoints:
 
@@ -61,18 +59,18 @@ Endpoints:
 
 Team inputs accept codes, full names, and common aliases. An unknown team, or too little history, returns HTTP 422 with a message.
 
-The service loads the games file and the model once, on first use, and keeps them in memory. After you replace a file, restart the process. On the cluster, run `kubectl -n nba rollout restart deploy/predictor`.
+The service loads the games file and the model once, on first use, and keeps them in memory. After you replace a file, restart the process. In a deployment, restart the `predictor` service.
 
 ## Retrain and deploy the model
 
-Nothing retrains the model on a schedule. No CronJob exists. The model on the cluster comes from files copied into the volumes by hand.
+Nothing retrains the model on a schedule. The deployed model comes from files copied into the volumes by hand.
 
 1. On a machine with network access, run `make pipeline MODELS="logreg rf"`.
 2. Copy `data_cache/games.csv`, `data_cache/features.csv`, `artifacts/model.joblib`, and `artifacts/metrics.json` into the two volumes.
-3. Restart the Deployment: `kubectl -n nba rollout restart deploy/predictor`.
-4. Check: `GET /v1/predict?home=DEN&away=LAL` from a pod in the `nba` namespace.
+3. Restart the `predictor` service.
+4. Check: `GET /v1/predict?home=DEN&away=LAL` from a container on the same network.
 
-The production image has no `fleet-logging`, so `python -m src.data.fetch` fails in it with an import error. Run the fetch step outside the cluster. The image has no Makefile, so call `python -m src.data.features` and `python -m src.model.train --models logreg rf` directly.
+The production image has no `fleet-logging`, so `python -m src.data.fetch` fails in it with an import error. Run the fetch step outside the production image. The image has no Makefile, so call `python -m src.data.features` and `python -m src.model.train --models logreg rf` directly.
 
 ## Tests and QA
 
