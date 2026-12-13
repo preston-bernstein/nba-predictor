@@ -5,26 +5,16 @@ import os
 
 try:
     from fleet_logging import configure_logging
-except ImportError:  # private package; the dev image does not install it
+except ImportError:  # private package; the Docker images do not install it
     configure_logging = None
 
 
 def setup() -> None:
     """
-    Logging setup: delegates to fleet_logging.configure_logging (home-infra
-    CONVENTIONS.md §18 fleet JSON logging contract) instead of hand-rolling
-    logging.basicConfig() plus a bespoke JSON handler here.
+    Set up logging. Use fleet_logging when it is installed, else stdlib logging.
 
-    Level is still controlled via LOG_LEVEL (default INFO; fixes this
-    function's prior lookup key, which was "LOG LEVEL" with a space and so
-    never actually matched the env var anyone would set).
-
-    Note: fleet-logging always emits its canonical JSON line, on every call
-    -- it has no separate "pretty console locally" mode. This module used to
-    branch on APP_ENV=prod to print a human-readable format outside of prod;
-    that branch is dropped rather than forced back in, since one canonical
-    JSON line everywhere (matching the rest of the fleet) is fleet-logging's
-    whole point, not an oversight.
+    LOG_LEVEL sets the level (default INFO). fleet_logging always writes one JSON
+    line per record, so there is no pretty console mode.
     """
     level_name = os.getenv("LOG_LEVEL", "INFO").upper()
     level = getattr(logging, level_name, logging.INFO)

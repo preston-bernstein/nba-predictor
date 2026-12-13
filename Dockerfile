@@ -10,7 +10,7 @@ RUN useradd --create-home --uid 1000 app && chown app:app /work
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv PATH=/opt/venv/bin:$PATH
 RUN pip install --no-cache-dir pip==25.0.1 uv==0.13.9
 COPY pyproject.toml uv.lock ./
-# fleet-logging is a private dependency; the image never had it, and the app falls back to plain logging.
+# fleet-logging is private and needs an SSH key. Skip it. The service falls back to plain logging.
 RUN uv sync --frozen --no-dev --no-install-project --no-install-package fleet-logging
 
 USER 1000:1000
