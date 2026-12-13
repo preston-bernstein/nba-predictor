@@ -8,7 +8,7 @@ from typing import Annotated
 import numpy as np
 from fastapi import APIRouter, Depends
 
-from src import config
+from src.domain.schema import FEATURE_ORDER
 
 from . import deps
 from .errors import unprocessable  # tiny helper -> HTTP 422
@@ -50,7 +50,7 @@ def _feature_order(model: deps.Model, deltas: dict[str, float]) -> list[str]:
     if feature_columns:
         return list(feature_columns)
     # Fallback to canonical order by prefix; cap at model.n_features_in_ if available
-    available = [k for k in config.FEATURE_ORDER if k in deltas]
+    available = [k for k in FEATURE_ORDER if k in deltas]
     n_expected = getattr(model, "n_features_in_", None)
     return available if n_expected is None else available[: int(n_expected)]
 

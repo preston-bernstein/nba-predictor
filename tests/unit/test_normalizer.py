@@ -2,7 +2,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis.strategies import lists, sampled_from, text
 
-from src.service.normalizer import (
+from src.domain.normalizer import (
     ALIASES,
     BR_FULL,
     CODES,

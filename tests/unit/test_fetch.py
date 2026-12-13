@@ -99,7 +99,7 @@ def test_cli_uses_year_span_by_default(monkeypatch):
 
 def test_every_br_full_name_maps_through_the_normalizer():
     # fetch.py keeps no team map of its own: the normalizer is the one source.
-    from src.service.normalizer import BR_FULL
+    from src.domain.normalizer import BR_FULL
 
     assert not hasattr(fetch, "_FALLBACK_BR_FULL")
     for full, code in BR_FULL.items():

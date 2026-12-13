@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.data.elo import EloConfig, add_elo
+from src.domain.elo import EloConfig, add_elo
 
 
 def test_add_elo_outputs_and_home_adv_effect():

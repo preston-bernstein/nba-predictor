@@ -9,8 +9,8 @@ from collections.abc import Iterable
 import pandas as pd
 
 from src import config
+from src.domain.normalizer import TeamNormalizeError, normalize_team
 from src.observability.logging import setup as setup_logging
-from src.service.normalizer import TeamNormalizeError, normalize_team
 
 from .br_client import fetch_season_html
 from .br_parse import parse_games

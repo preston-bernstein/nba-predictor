@@ -45,6 +45,8 @@ dev = [
   "diff-cover>=9.0",
   "httpx>=0.27",
   "build",
+  "import-linter==2.17",
+  "mutmut==3.10.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -133,3 +135,11 @@ min_confidence = 60
 
 [tool.uv]
 exclude-newer = "7 days"
+
+# Mutation testing on changed files only (core-logic pack, rule cl-mutation-changed).
+# Known limit: mutmut 3.10 stops with "Module name starts with `src.`" because the top-level package here is named
+# `src`. A run needs the package renamed first, which also changes the uvicorn command in home-infra.
+[tool.mutmut]
+source_paths = ["src"]
+also_copy = ["src"]
+pytest_add_cli_args_test_selection = ["tests/", "-p", "no:randomly", "-n0"]

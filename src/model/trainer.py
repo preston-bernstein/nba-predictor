@@ -9,6 +9,7 @@ import joblib
 import pandas as pd
 
 from src import config
+from src.domain.schema import FEATURE_ORDER
 from src.model import metrics as metrics_mod
 from src.model.datasets import (
     baseline_stats,
@@ -23,7 +24,7 @@ from src.model.select import persist_best_model, pick_best, write_metrics
 
 @dataclass(frozen=True)
 class TrainSettings:
-    pref_features: Iterable[str] = config.FEATURE_ORDER
+    pref_features: Iterable[str] = FEATURE_ORDER
     min_features: int = 2
     test_frac: float = 0.25
 
