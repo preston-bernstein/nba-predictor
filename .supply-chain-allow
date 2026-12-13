@@ -1,0 +1,1 @@
+sc-licenses uv.lock # uv.lock carries no license data, so licenses cannot be read offline; a weekly network check is the follow-up
