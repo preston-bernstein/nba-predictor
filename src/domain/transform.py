@@ -4,12 +4,11 @@ from typing import Final
 
 import pandas as pd
 
-from src import config
+from src.domain.elo import add_elo
 
-# NEW: use the service normalizer so train-time matches serve-time
-from src.service.normalizer import TeamNormalizeError, normalize_team
-
-from .elo import add_elo
+# One normalizer for train time and serve time.
+from src.domain.normalizer import TeamNormalizeError, normalize_team
+from src.domain.schema import REQUIRED_GAME_COLS
 
 ROLL: Final[int] = 10
 MINP: Final[int] = 3
@@ -98,7 +97,7 @@ def add_pregame_deltas(gm: pd.DataFrame) -> pd.DataFrame:
 
 def merge_elo_features(gm: pd.DataFrame) -> pd.DataFrame:
     """Compute Elo pregame ratings and attach delta_elo."""
-    base_cols = list(config.REQUIRED_GAME_COLS)
+    base_cols = list(REQUIRED_GAME_COLS)
     elo_df = add_elo(gm[base_cols])
     g3 = elo_df.merge(gm, on=base_cols, how="inner")
     g3["delta_elo"] = g3["home_elo_pre"] - g3["away_elo_pre"]

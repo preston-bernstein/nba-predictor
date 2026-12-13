@@ -14,9 +14,9 @@ A Python 3.12 FastAPI service that serves NBA win probabilities. A pipeline in t
 
 ## Layout
 
-- `src/config.py`: paths, file names, feature order.
+- `src/config.py`: paths and file names. `src/domain`: the core (team-name normalizer, Elo, feature building, column schema). It does no I/O and imports no edge module; `.importlinter` enforces it (`uv run lint-imports`).
 - `src/data`: scraping and feature engineering. `src/model`: training and model selection.
-- `src/service`: FastAPI app, routes, normalizer. `src/observability`: logging setup.
+- `src/service`: FastAPI app and routes. `src/observability`: logging setup.
 - `tests/unit`: unit tests. `tests/fixtures`: small CSVs and a model for offline runs.
 - `scripts/`: `gates.sh`, dev container setup. `Dockerfile` is the runtime image. `Dockerfile.dev` is the dev image.
 - `data_cache/` and `artifacts/` are generated. Do not commit them.

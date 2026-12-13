@@ -10,9 +10,10 @@ import numpy.typing as npt
 import pandas as pd
 
 from src import config
+from src.domain.normalizer import TeamNormalizeError, canonical_name, normalize_team
+from src.domain.schema import REQUIRED_GAME_COLS
 
 from . import core
-from .normalizer import TeamNormalizeError, canonical_name, normalize_team
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +25,7 @@ def load_games() -> pd.DataFrame:
     except OSError:
         logger.exception("failed to load games from %s", config.GAMES)
         raise
-    miss = config.REQUIRED_GAME_COLS - set(df.columns)
+    miss = REQUIRED_GAME_COLS - set(df.columns)
     if miss:
         logger.error("games.csv missing required columns: %s", sorted(miss))
         raise RuntimeError(f"games.csv missing: {sorted(miss)}")

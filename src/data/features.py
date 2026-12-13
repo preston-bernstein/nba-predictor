@@ -3,8 +3,7 @@ import logging
 import pandas as pd
 
 from src import config
-
-from .transform import build_features_df  # <- the pure transformer
+from src.domain.transform import build_features_df  # <- the pure transformer
 
 IN_PATH = config.GAMES
 OUT_PATH = config.FEATS

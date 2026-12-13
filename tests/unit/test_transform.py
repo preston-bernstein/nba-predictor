@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.data.transform import build_features_df
+from src.domain.transform import build_features_df
 
 
 def _mini_games():
