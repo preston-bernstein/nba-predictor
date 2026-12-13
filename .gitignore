@@ -76,7 +76,7 @@ pip-wheel-metadata/
 .pyright/
 .mcache/
 
-AGENTS.md
+# AGENTS.md is tracked on purpose
 CLAUDE.md
 docs-internal/
 
