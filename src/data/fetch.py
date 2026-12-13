@@ -7,9 +7,9 @@ import unicodedata
 from collections.abc import Iterable
 
 import pandas as pd
-from fleet_logging import configure_logging
 
 from src import config
+from src.observability.logging import setup as setup_logging
 from src.service.normalizer import TeamNormalizeError, normalize_team
 
 from .br_client import fetch_season_html
@@ -142,7 +142,7 @@ def _cli(argv: list[str] | None = None) -> None:
     # src.data.fetch`, wired to `make fetch`), so it configures logging here
     # rather than at import time -- importing this module as a library (e.g.
     # from tests or another package) must never install a handler.
-    configure_logging("nba-predictor")
+    setup_logging()
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--from",
