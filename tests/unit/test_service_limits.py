@@ -122,3 +122,9 @@ def test_real_app_has_the_limits_installed():
     from nba_predictor.service.app import app
 
     assert any(m.cls.__name__ == "PredictLimitMiddleware" for m in app.user_middleware)
+
+
+def test_zero_env_value_fails_loudly(monkeypatch):
+    monkeypatch.setenv("PREDICT_MAX_CONCURRENT", "0")
+    with pytest.raises(ValueError, match="at least 1"):
+        PredictLimits.from_env()
