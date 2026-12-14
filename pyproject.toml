@@ -25,6 +25,7 @@ dependencies = [
   "beautifulsoup4>=4.12",
   "lxml>=4.9",
   "fleet-logging @ git+ssh://git@github.com/preston-bernstein/fleet-logging.git@5563bf5f29c6d94ae44b85151232990b6df10069",
+  "prometheus-client>=0.26.0",
 ]
 
 [dependency-groups]
