@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from nba_predictor import config
+from nba_predictor.integrity import write_digest
 
 from .metrics import selection_key  # (roc_auc (NaN→-inf), accuracy)
 
@@ -28,8 +29,8 @@ def pick_best(runs: Mapping[str, Metrics]) -> tuple[str, Metrics]:
 
 def persist_best_model(art_dir: Path, best_name: str) -> Path:
     """
-    Copy artifacts/model-{best_name}.joblib to artifacts/model.joblib and
-    return the destination path.
+    Copy artifacts/model-{best_name}.joblib to artifacts/model.joblib, record its SHA-256 beside it,
+    and return the destination path.
     """
     src = art_dir / f"model-{best_name}.joblib"
     dst = art_dir / config.MODEL_FILE
@@ -37,6 +38,7 @@ def persist_best_model(art_dir: Path, best_name: str) -> Path:
         raise FileNotFoundError(f"missing trained model file: {src}")
     art_dir.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, dst)
+    write_digest(dst)
     return dst
 
 

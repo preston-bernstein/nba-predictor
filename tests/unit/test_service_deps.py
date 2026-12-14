@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 
+from nba_predictor.integrity import ModelIntegrityError, write_digest
 from nba_predictor.service import deps as deps_mod
 
 
@@ -82,6 +83,7 @@ def test_load_model_reads_and_caches(tmp_path, monkeypatch):
     obj = {"ok": True}
     model_path = tmp_path / "model.joblib"
     joblib.dump(obj, model_path)
+    write_digest(model_path)
     monkeypatch.setattr(deps_mod.config, "MODEL", model_path, raising=True)
 
     info0 = deps_mod.load_model.cache_info()
@@ -94,6 +96,52 @@ def test_load_model_reads_and_caches(tmp_path, monkeypatch):
     info2 = deps_mod.load_model.cache_info()
     assert m2 is m1
     assert info2.hits == info1.hits + 1
+
+
+def _model_with_digest(tmp_path, monkeypatch):
+    model_path = tmp_path / "model.joblib"
+    joblib.dump({"ok": True}, model_path)
+    write_digest(model_path)
+    monkeypatch.setattr(deps_mod.config, "MODEL", model_path, raising=True)
+    monkeypatch.setattr(deps_mod.config, "MODEL_SHA256", "", raising=True)
+    deps_mod.load_model.cache_clear()
+    return model_path
+
+
+def test_load_model_refuses_a_tampered_file(tmp_path, monkeypatch):
+    model_path = _model_with_digest(tmp_path, monkeypatch)
+    model_path.write_bytes(model_path.read_bytes() + b"tamper")
+
+    with pytest.raises(ModelIntegrityError):
+        deps_mod.load_model()
+
+
+def test_load_model_refuses_a_model_with_no_digest(tmp_path, monkeypatch):
+    model_path = _model_with_digest(tmp_path, monkeypatch)
+    model_path.with_name(model_path.name + ".sha256").unlink()
+
+    with pytest.raises(ModelIntegrityError):
+        deps_mod.load_model()
+
+
+def test_a_pinned_digest_beats_the_sidecar_file(tmp_path, monkeypatch):
+    """A volume writer can rewrite the sidecar too, so the deploy env pin wins."""
+    model_path = _model_with_digest(tmp_path, monkeypatch)
+    model_path.write_bytes(model_path.read_bytes() + b"tamper")
+    write_digest(model_path)  # the sidecar now matches the tampered file
+    monkeypatch.setattr(deps_mod.config, "MODEL_SHA256", "0" * 64, raising=True)
+
+    with pytest.raises(ModelIntegrityError):
+        deps_mod.load_model()
+
+
+def test_a_matching_pin_loads_without_a_sidecar(tmp_path, monkeypatch):
+    model_path = _model_with_digest(tmp_path, monkeypatch)
+    pin = model_path.with_name(model_path.name + ".sha256").read_text().split()[0]
+    model_path.with_name(model_path.name + ".sha256").unlink()
+    monkeypatch.setattr(deps_mod.config, "MODEL_SHA256", pin, raising=True)
+
+    assert deps_mod.load_model() == {"ok": True}
 
 
 def test_load_games_missing_file_logs_and_reraises(tmp_path, monkeypatch, caplog):

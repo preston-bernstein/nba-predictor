@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -29,6 +30,8 @@ def test_persist_best_model(tmp_path: Path):
     dst = persist_best_model(art, "abc")
     assert dst.exists()
     assert dst.name == "model.joblib"
+    digest = (art / "model.joblib.sha256").read_text().split()[0]
+    assert digest == hashlib.sha256(b"dummy").hexdigest()
 
 
 def test_write_metrics(tmp_path: Path):

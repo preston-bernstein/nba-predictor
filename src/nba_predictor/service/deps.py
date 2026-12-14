@@ -12,6 +12,7 @@ import pandas as pd
 from nba_predictor import config
 from nba_predictor.domain.normalizer import TeamNormalizeError, canonical_name, normalize_team
 from nba_predictor.domain.schema import REQUIRED_GAME_COLS
+from nba_predictor.integrity import ModelIntegrityError, verify_model
 
 from . import core
 
@@ -41,9 +42,12 @@ class Model(Protocol):
 @lru_cache(maxsize=1)
 def load_model() -> Model:
     try:
+        verify_model(
+            config.MODEL, config.MODEL_SHA256
+        )  # before joblib.load: a pickle runs code on load
         model: Model = joblib.load(config.MODEL)
         return model
-    except (OSError, EOFError):
+    except (OSError, EOFError, ModelIntegrityError):
         logger.exception("failed to load model artifact from %s", config.MODEL)
         raise
 
