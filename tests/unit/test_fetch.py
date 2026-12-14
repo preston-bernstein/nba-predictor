@@ -105,3 +105,47 @@ def test_every_br_full_name_maps_through_the_normalizer():
     for full, code in BR_FULL.items():
         assert fetch._norm_team_label(full.title()) == code
         assert fetch._norm_team_label(f"  {full.lower()}.  ") == code
+
+
+def _good_games() -> pd.DataFrame:
+    return pd.DataFrame({
+        "GAME_DATE": pd.to_datetime(["2024-10-22", "2024-10-23"]),
+        "home_team": ["BOS", "NYK"],
+        "away_team": ["NYK", "LAL"],
+        "home_score": [108, 111],
+        "away_score": [101, 99],
+    })
+
+
+def test_validate_games_accepts_clean_data():
+    fetch.validate_games(_good_games())
+
+
+@pytest.mark.parametrize("bad_score", [0, -3, 400])
+def test_validate_games_rejects_out_of_range_scores(bad_score):
+    df = _good_games()
+    df.loc[0, "home_score"] = bad_score
+    with pytest.raises(ValueError, match="score"):
+        fetch.validate_games(df)
+
+
+def test_validate_games_rejects_duplicate_games():
+    df = pd.concat([_good_games(), _good_games().iloc[[0]]], ignore_index=True)
+    with pytest.raises(ValueError, match="duplicate"):
+        fetch.validate_games(df)
+
+
+def test_validate_games_rejects_a_team_playing_itself():
+    df = _good_games()
+    df.loc[1, "away_team"] = "NYK"
+    with pytest.raises(ValueError, match="itself"):
+        fetch.validate_games(df)
+
+
+def test_fetch_seasons_fails_the_run_on_a_violation(monkeypatch):
+    bad = _good_games()
+    bad.loc[0, "away_score"] = 999
+    monkeypatch.setattr(fetch, "fetch_season_html", lambda yr: "<html/>")
+    monkeypatch.setattr(fetch, "parse_games", lambda html: bad)
+    with pytest.raises(ValueError, match="score"):
+        fetch.fetch_seasons([2025])

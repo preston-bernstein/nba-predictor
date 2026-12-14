@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import hashlib
+import threading
+from collections import OrderedDict
+
 import numpy as np
 import pandas as pd
 
@@ -14,11 +18,39 @@ def _last_rest_days(df: pd.DataFrame, team: str) -> int | None:
     return int((t["GAME_DATE"].iloc[-1] - t["GAME_DATE"].iloc[-2]).days)
 
 
+_ELO_COLS = ["GAME_DATE", "home_team", "home_score", "away_team", "away_score"]
+ELO_CACHE_SIZE = 8
+_elo_cache: OrderedDict[str, pd.DataFrame] = OrderedDict()
+_elo_lock = threading.Lock()  # routes run in a thread pool
+
+
+def _elo_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Pregame Elo for every game. Built once per distinct games frame, because it walks every row.
+
+    The key is a hash of the frame's content, so a date-filtered copy gets its own entry and
+    a changed score never reads a stale table.
+    """
+    games = df[_ELO_COLS]
+    digest = pd.util.hash_pandas_object(games, index=False).to_numpy().tobytes()
+    key = hashlib.sha256(digest).hexdigest()
+    with _elo_lock:
+        cached = _elo_cache.get(key)
+        if cached is not None:
+            _elo_cache.move_to_end(key)
+            return cached
+    table = add_elo(games)
+    with _elo_lock:
+        _elo_cache[key] = table
+        while len(_elo_cache) > ELO_CACHE_SIZE:
+            _elo_cache.popitem(last=False)
+    return table
+
+
 def _last_elo(df: pd.DataFrame, team: str) -> float | None:
-    # Compute pregame Elo, then read the team's most recent pregame rating --
-    # whichever of their last home/away appearance is actually more recent
-    # (a team's last game may have been away even if it has home games too).
-    g = add_elo(df[["GAME_DATE", "home_team", "home_score", "away_team", "away_score"]])
+    # Read the team's most recent pregame rating -- whichever of their last home/away
+    # appearance is actually more recent (a team's last game may have been away even
+    # if it has home games too).
+    g = _elo_table(df)
     h = g[g["home_team"] == team][["GAME_DATE", "home_elo_pre"]].tail(1)
     a = g[g["away_team"] == team][["GAME_DATE", "away_elo_pre"]].tail(1)
 
