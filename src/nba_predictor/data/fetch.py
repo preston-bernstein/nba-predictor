@@ -119,6 +119,31 @@ def years_span(start: int, end: int) -> list[int]:
     return list(range(start, end + 1))
 
 
+# A real NBA final score is well inside this range. Anything outside is a scrape fault.
+_MIN_SCORE = 40
+_MAX_SCORE = 250
+
+
+def validate_games(df: pd.DataFrame) -> None:
+    """Fail the run on impossible scores, duplicate games or a team playing itself."""
+    scores = df[["home_score", "away_score"]]
+    bad_scores = df[~scores.apply(lambda col: col.between(_MIN_SCORE, _MAX_SCORE)).all(axis=1)]
+    if not bad_scores.empty:
+        raise ValueError(
+            f"{len(bad_scores)} game(s) have a score outside {_MIN_SCORE}-{_MAX_SCORE}; "
+            f"first on {bad_scores['GAME_DATE'].iloc[0]}"
+        )
+    same_team = df[df["home_team"] == df["away_team"]]
+    if not same_team.empty:
+        raise ValueError(
+            f"{len(same_team)} game(s) have a team playing itself; "
+            f"first on {same_team['GAME_DATE'].iloc[0]}"
+        )
+    dupes = df.duplicated(subset=["GAME_DATE", "home_team", "away_team"])
+    if dupes.any():
+        raise ValueError(f"{int(dupes.sum())} duplicate game(s) on the same date and teams")
+
+
 def fetch_seasons(seasons: list[int]) -> pd.DataFrame:
     frames = []
     for yr in seasons:
@@ -126,7 +151,9 @@ def fetch_seasons(seasons: list[int]) -> pd.DataFrame:
         html = fetch_season_html(yr)
         frames.append(parse_games(html))
     games = pd.concat(frames, ignore_index=True)
-    return _post_parse_cleanup(games)
+    cleaned = _post_parse_cleanup(games)
+    validate_games(cleaned)
+    return cleaned
 
 
 def main(seasons: list[int]) -> None:
