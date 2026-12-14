@@ -9,6 +9,8 @@ ART_DIR = Path(os.getenv("NBA_ART_DIR", "artifacts"))
 GAMES_FILE = os.getenv("NBA_GAMES_FILE", "games.csv")
 FEATS_FILE = os.getenv("NBA_FEATS_FILE", "features.csv")
 MODEL_FILE = os.getenv("NBA_MODEL_FILE", "model.joblib")
+# Optional deploy-time pin of the model digest. It beats the sidecar file next to the model.
+MODEL_SHA256 = os.getenv("NBA_MODEL_SHA256", "")
 METRICS_FILE = os.getenv("NBA_METRICS_FILE", "metrics.json")
 
 # Full paths (convenience)

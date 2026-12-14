@@ -118,6 +118,7 @@ ifeq ($(PRESERVE),1)
 else
 	@[ -f "$(FIX_MODEL)" ] && cp "$(FIX_MODEL)" "$(MODEL)" || { echo "ERROR: Fixture $(FIX_MODEL) not found."; exit 1; }
 endif
+	@cd $(dir $(MODEL)) && shasum -a 256 $(notdir $(MODEL)) > $(notdir $(MODEL)).sha256  # the service checks this before it loads the model
 
 else  # ----------- ONLINE (default local) -----------
 

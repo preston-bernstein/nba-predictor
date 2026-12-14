@@ -36,7 +36,7 @@ Or run each step:
 
 - Fetch: `make fetch` (or `python -m nba_predictor.data.fetch --seasons 2024 2025`) writes `data_cache/games.csv`. Seasons are end years, so 2025 means 2024-25. With no `--seasons`, it fetches 2019 to 2025.
 - Features: `make features` writes rolling form, rest days, and Elo deltas to `data_cache/features.csv`.
-- Train: `make train MODELS="logreg rf"` writes `artifacts/model-<name>.joblib` for each model, copies the best one to `artifacts/model.joblib`, and writes `artifacts/metrics.json`. The best model has the highest ROC-AUC, then accuracy.
+- Train: `make train MODELS="logreg rf"` writes `artifacts/model-<name>.joblib` for each model, copies the best one to `artifacts/model.joblib`, and writes `artifacts/metrics.json`. The best model has the highest ROC-AUC, then accuracy. It also writes `artifacts/model.joblib.sha256`. The service checks that digest, or the `NBA_MODEL_SHA256` env var if set, before it loads the model, and refuses to start the model load on a mismatch. Copy the `.sha256` file with the model.
 
 Use `OFFLINE=1` to copy the fixtures from `tests/fixtures/` instead of scraping. Add `PRESERVE=1` to keep existing caches. Set `SEASONS` and `MODELS` to change the seasons and model list. `CI=true` turns on `OFFLINE`.
 
@@ -66,7 +66,7 @@ The service loads the games file and the model once, on first use, and keeps the
 Nothing retrains the model on a schedule. The deployed model comes from files copied into the volumes by hand.
 
 1. On a machine with network access, run `make pipeline MODELS="logreg rf"`.
-2. Copy `data_cache/games.csv`, `data_cache/features.csv`, `artifacts/model.joblib`, and `artifacts/metrics.json` into the two volumes.
+2. Copy `data_cache/games.csv`, `data_cache/features.csv`, `artifacts/model.joblib`, `artifacts/model.joblib.sha256`, and `artifacts/metrics.json` into the two volumes.
 3. Restart the `predictor` service.
 4. Check: `GET /v1/predict?home=DEN&away=LAL` from a container on the same network.
 
