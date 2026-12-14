@@ -27,9 +27,9 @@ def test_metrics_count_requests_by_route_and_status():
 
 def test_an_unmatched_path_uses_one_label_not_the_raw_path():
     client = TestClient(app)
-    client.get("/no/such/path/12345")
+    client.get("/no/such/path/secret-entity")
     text = metrics_text(client)
-    assert "12345" not in text
+    assert "secret-entity" not in text
     assert 'route="unmatched"' in text
 
 
