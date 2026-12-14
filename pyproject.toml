@@ -55,7 +55,7 @@ include = ["nba_predictor*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q --tb=short --strict-markers --strict-config"
+addopts = "-q --tb=short --strict-markers --strict-config --cov=nba_predictor --cov-report=xml:coverage.xml"
 xfail_strict = true
 filterwarnings = [
   "error::DeprecationWarning:nba_predictor.*",
@@ -147,5 +147,5 @@ pytest_add_cli_args_test_selection = [
   "--ignore=tests/unit/test_no_private_infra.py",
   "--ignore=tests/unit/test_package_layout.py",
   "--ignore=tests/unit/test_no_kafka.py",
-  "-p", "no:randomly", "-n0",
+  "--randomly-seed=1", "--no-cov", "-n0",
 ]
