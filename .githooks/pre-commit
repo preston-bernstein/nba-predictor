@@ -4,4 +4,6 @@
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
-bash scripts/gates.sh run core gha shell docker py writing logging
+bash scripts/gates.sh run core gha shell docker py writing logging layout repo-governance supply-chain
+# obs-check.py has no gates.sh name yet. It needs PyYAML.
+python3 "$(bash scripts/gates.sh path)/obs-check.py" .
