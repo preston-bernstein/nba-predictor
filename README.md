@@ -57,6 +57,8 @@ Endpoints:
 - `GET /v1/teams` returns the canonical team codes found in the cached games.
 - `GET /v1/predict?home=NYK&away=BOS&date=2025-01-01` returns `prob_home_win`, the feature deltas, and `as_of`. `date` is optional. When set, only games before that date count.
 
+`GET /v1/predict` is rate limited per client address: 60 requests a minute with a burst of 10 by default, and 8 predictions in flight at once. Over the rate gives `429`, over the in-flight cap gives `503`, both with `Retry-After`. The limiter reads the socket peer, never `X-Forwarded-For`, so behind one proxy all callers share one bucket. Tune it with `PREDICT_RATE_PER_MINUTE`, `PREDICT_BURST` and `PREDICT_MAX_CONCURRENT`.
+
 Team inputs accept codes, full names, and common aliases. An unknown team, or too little history, returns HTTP 422 with a message.
 
 The service loads the games file and the model once, on first use, and keeps them in memory. After you replace a file, restart the process. In a deployment, restart the `predictor` service.
@@ -86,7 +88,7 @@ OFFLINE=1 make check     # fmt + lint + type + coverage gate (95%)
 
 Coverage runs produce HTML and XML reports. Use `make cov-open` or `make test-cov-diff` for deeper inspection. `make clean` deletes `data_cache/` and `artifacts/`.
 
-CI (`.github/workflows/ci.yaml`) runs lint, the tests with a 95% coverage gate, a 90% gate on changed lines for pull requests, and the shared gates core, shell, docker, writing, and logging. The gate scripts come from `preston-bernstein/ci-workflows` at the commit in `.gates-pin`. To run them locally:
+CI (`.github/workflows/ci.yaml`) runs lint, the tests with a 95% coverage gate, a 90% gate on changed lines for pull requests, and the shared gates core, py, shell, docker, writing and logging (the `gha` gate runs in `workflow-lint.yml`). The gate scripts come from `preston-bernstein/ci-workflows` at the commit in `.gates-pin`. To run them locally:
 
 ```bash
 bash scripts/gates.sh run core gha shell docker py writing logging
@@ -99,12 +101,14 @@ The git hook in `.githooks/pre-commit` runs the same command.
 ```
 src/nba_predictor/
   config.py           # paths, file names, and feature order (env overridable)
+  domain/             # team normalizer, Elo, schema; no I/O
   data/               # scraping and feature engineering
   model/              # training and model selection
-  service/            # FastAPI app, routes, schemas, normalizer
+  service/            # FastAPI app, routes, schemas, rate limits
+  integrity.py        # model file SHA-256 check
   observability/      # logging setup
 tests/                # unit tests (fixtures included)
-scripts/              # gates.sh, dev container setup
+scripts/              # gates.sh, dev container setup, hook helpers
 Dockerfile            # production image, runtime dependencies only
 Dockerfile.dev        # dev image with build tools, used by .devcontainer
 artifacts/            # generated model and metrics
