@@ -26,11 +26,10 @@ GATE_OF: dict[str, str | None] = {
     "python-uv": "py",
     "logging": "logging",
     "shell": "shell",
-    "core-logic": None,
+    "core-logic": "scripts/core-logic-validate.sh",
     "git-workflow": None,
 }
 NOT_WIRED = {
-    "core-logic": "wired in its own change",
     "git-workflow": "waits for the agent-config release that fixes non-PR runs (after 1.2.2)",
 }
 WIRED = {pack: gate for pack, gate in GATE_OF.items() if gate}
@@ -58,9 +57,9 @@ def where_text(where: str) -> str:
 @pytest.mark.parametrize("where", ["pre-commit", "ci"])
 @pytest.mark.parametrize(("pack", "gate"), sorted(WIRED.items()))
 def test_each_wired_pack_has_a_step(where: str, pack: str, gate: str) -> None:
-    assert gate in gates_named_in_runs(where_text(where)), (
-        f"{where} has no step for the {pack} pack"
-    )
+    text = where_text(where)
+    found = gate in text if gate.startswith("scripts/") else gate in gates_named_in_runs(text)
+    assert found, f"{where} has no step for the {pack} pack"
 
 
 @pytest.mark.parametrize("where", ["pre-commit", "ci"])
