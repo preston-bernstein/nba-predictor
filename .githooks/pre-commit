@@ -9,5 +9,5 @@ bash scripts/gates.sh run core gha shell docker py writing logging layout repo-g
 python3 "$(bash scripts/gates.sh path)/obs-check.py" .
 # core-logic has no gates.sh name yet. lint-imports comes from the uv environment (import-linter is a dev dependency).
 uv run --locked bash scripts/core-logic-validate.sh .
-# git-workflow has no gates.sh name yet. commitlint comes from: npm ci --prefix .github/gate-tools
-PATH="$PWD/.github/gate-tools/node_modules/.bin:$PATH" bash scripts/git-workflow-validate.sh .
+# git-workflow has no gates.sh name yet. commitlint comes from: npm ci --prefix .ci/gate-tools
+PATH="$PWD/.ci/gate-tools/node_modules/.bin:$PATH" bash scripts/git-workflow-validate.sh .

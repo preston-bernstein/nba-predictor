@@ -170,12 +170,12 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
         run: git switch -c "$HEAD_REF"
       - name: Install commitlint
-        run: npm ci --prefix .github/gate-tools --ignore-scripts --no-audit --no-fund
+        run: npm ci --prefix .ci/gate-tools --ignore-scripts --no-audit --no-fund
       - name: Run the git workflow gate
         env:
           GITWF_PR_TITLE: ${{ github.event.pull_request.title }}
           GITWF_PR_BASE: ${{ github.base_ref }}
-        run: PATH="$PWD/.github/gate-tools/node_modules/.bin:$PATH" bash scripts/git-workflow-validate.sh .
+        run: PATH="$PWD/.ci/gate-tools/node_modules/.bin:$PATH" bash scripts/git-workflow-validate.sh .
 
   gate-supply-chain:
     runs-on: ubuntu-latest

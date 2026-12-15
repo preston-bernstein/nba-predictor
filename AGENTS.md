@@ -5,7 +5,7 @@ A Python 3.12 FastAPI service that serves NBA win probabilities. A pipeline in t
 
 ## Commands
 
-- Set up once per clone: `uv sync --locked`, `npm ci --prefix .github/gate-tools` (commitlint for the git-workflow gate), then `git config core.hooksPath .githooks`. One dependency comes from a private GitHub repo over SSH, so the install needs that access.
+- Set up once per clone: `uv sync --locked`, `npm ci --prefix .ci/gate-tools` (commitlint for the git-workflow gate), then `git config core.hooksPath .githooks`. One dependency comes from a private GitHub repo over SSH, so the install needs that access.
 - Test: `OFFLINE=1 make test`. Without `OFFLINE=1`, a missing model makes `make` scrape the web first.
 - Local check: `OFFLINE=1 make check` (format, lint, mypy, tests with the coverage gate). Single steps: `make lint`, `make type`, `make fmt`.
 - Pipeline: `make pipeline` (fetch, features, train). Serve: `make serve`.
