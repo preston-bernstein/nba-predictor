@@ -29,11 +29,27 @@ def test_runs_as_a_numeric_non_root_user() -> None:
 def test_installs_no_dev_dependencies_and_no_build_tools() -> None:
     text = _text()
     assert "--no-dev" in text
-    for tool in ("build-essential", "git", "curl", "apt-get"):
+    for tool in ("build-essential", "git", "curl"):
         assert tool not in text, f"{tool} does not belong in the production image"
+    # apt-get is allowed only to upgrade packages the base image already has.
+    for line in re.findall(r"apt-get\s+(?!update)\S+.*", text):
+        assert "--only-upgrade" in line, "apt-get may only upgrade, never add packages"
 
 
 def test_starts_the_service_on_port_5000() -> None:
     text = _text()
     assert "nba_predictor.service.app:app" in text
     assert "5000" in text
+
+
+def test_patches_the_base_image_packages_that_trivy_flags() -> None:
+    """The slim base lags Debian security fixes, so CI's fixable-HIGH scan needs this layer."""
+    text = _text()
+    run = re.search(r"^RUN apt-get update.*?(?=^\S)", text, flags=re.MULTILINE | re.DOTALL)
+    assert run, "no RUN layer that patches the base image"
+    layer = run.group(0)
+    for package in ("libc6", "libssl3t64", "openssl", "libzstd1"):
+        assert package in layer, f"{package} is not upgraded"
+    assert "--only-upgrade" in layer
+    assert "rm -rf /var/lib/apt/lists" in layer
+    assert text.index(layer) < text.index("\nUSER "), "the patch layer must run before USER"
