@@ -14,8 +14,8 @@ HOOK = REPO / ".githooks" / "pre-commit"
 WORKFLOWS = REPO / ".github" / "workflows"
 PREFLIGHT = Path.home() / "dev/agent-config/skills/stack-grounding/scripts/preflight.py"
 
-# Pack to its gate name in scripts/gates.sh. None: not wired yet (reason in NOT_WIRED).
-GATE_OF: dict[str, str | None] = {
+# Pack to its gate name in scripts/gates.sh, or to a vendored script path.
+GATE_OF: dict[str, str] = {
     "core": "core",
     "layout": "layout",
     "repo-governance": "repo-governance",
@@ -27,12 +27,8 @@ GATE_OF: dict[str, str | None] = {
     "logging": "logging",
     "shell": "shell",
     "core-logic": "scripts/core-logic-validate.sh",
-    "git-workflow": None,
+    "git-workflow": "scripts/git-workflow-validate.sh",
 }
-NOT_WIRED = {
-    "git-workflow": "waits for the agent-config release that fixes non-PR runs (after 1.2.2)",
-}
-WIRED = {pack: gate for pack, gate in GATE_OF.items() if gate}
 
 
 def gates_named_in_runs(text: str) -> set[str]:
@@ -55,7 +51,7 @@ def where_text(where: str) -> str:
 
 
 @pytest.mark.parametrize("where", ["pre-commit", "ci"])
-@pytest.mark.parametrize(("pack", "gate"), sorted(WIRED.items()))
+@pytest.mark.parametrize(("pack", "gate"), sorted(GATE_OF.items()))
 def test_each_wired_pack_has_a_step(where: str, pack: str, gate: str) -> None:
     text = where_text(where)
     found = gate in text if gate.startswith("scripts/") else gate in gates_named_in_runs(text)
@@ -65,11 +61,6 @@ def test_each_wired_pack_has_a_step(where: str, pack: str, gate: str) -> None:
 @pytest.mark.parametrize("where", ["pre-commit", "ci"])
 def test_logging_pack_runs_obs_check(where: str) -> None:
     assert "obs-check.py" in where_text(where), f"{where} does not run obs-check.py"
-
-
-def test_every_unwired_pack_has_a_reason() -> None:
-    unwired = {pack for pack, gate in GATE_OF.items() if gate is None}
-    assert unwired == set(NOT_WIRED)
 
 
 @pytest.mark.skipif(not PREFLIGHT.exists(), reason="needs the agent-config checkout")
