@@ -1,7 +1,10 @@
 """Every stack pack this repo uses has a gate step in the pre-commit hook and in CI."""
 
+import contextlib
+import io
 import re
-import subprocess
+import runpy
+import sys
 from pathlib import Path
 
 import pytest
@@ -71,13 +74,11 @@ def test_every_unwired_pack_has_a_reason() -> None:
 
 
 @pytest.mark.skipif(not PREFLIGHT.exists(), reason="needs the agent-config checkout")
-def test_every_pack_preflight_reports_is_in_the_table() -> None:
-    run = subprocess.run(  # noqa: S603 -- fixed interpreter and a script in the agent-config checkout
-        ["python3", str(PREFLIGHT), str(REPO), "--packs"],  # noqa: S607
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    used = re.findall(r"/packs/([^/\s]+)/pack\.yaml$", run.stdout, flags=re.MULTILINE)
+def test_every_pack_preflight_reports_is_in_the_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "argv", [str(PREFLIGHT), str(REPO), "--packs"])
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.suppress(SystemExit):
+        runpy.run_path(str(PREFLIGHT), run_name="__main__")
+    used = re.findall(r"/packs/([^/\s]+)/pack\.yaml$", out.getvalue(), flags=re.MULTILINE)
     assert used
     assert [pack for pack in used if pack not in GATE_OF] == []
