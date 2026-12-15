@@ -1,2 +1,0 @@
-layout-root-file .hadolint.yaml # hadolint finds its config in the working directory; the docker gate runs from the repo root
-layout-root-file .trivyignore # trivy reads .trivyignore from the working directory by default
