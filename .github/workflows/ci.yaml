@@ -147,3 +147,28 @@ jobs:
         env:
           GATE: ${{ matrix.gate }}
         run: bash scripts/gates.sh run "$GATE"
+
+  image-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned trivy
+        run: |
+          bash scripts/gates.sh install docker
+          bundle="$(bash scripts/gates.sh path)"
+          echo "$(dirname "$bundle")/tools-$(basename "$bundle")/bin" >> "$GITHUB_PATH"
+
+      - name: Build image
+        run: docker build -t nba-predictor:scan .
+
+      - name: Scan image, fail on a fixable CRITICAL or HIGH finding
+        run: >
+          trivy image --ignore-unfixed --severity CRITICAL,HIGH --exit-code 1
+          --no-progress nba-predictor:scan

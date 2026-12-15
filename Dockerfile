@@ -5,6 +5,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
 WORKDIR /work
 
+# The slim base lags Debian security fixes. Upgrade only the packages Trivy flags (fixable HIGH); drop this layer once
+# the base digest carries the fixes. Versions float on purpose: pinning them would block the next fix.
+# hadolint ignore=DL3008
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+        libc6 libc-bin libssl3t64 openssl openssl-provider-legacy libzstd1 \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN useradd --create-home --uid 1000 app && chown app:app /work
 
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv PATH=/opt/venv/bin:$PATH
