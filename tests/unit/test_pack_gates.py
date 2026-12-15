@@ -11,7 +11,7 @@ HOOK = REPO / ".githooks" / "pre-commit"
 WORKFLOWS = REPO / ".github" / "workflows"
 PREFLIGHT = Path.home() / "dev/agent-config/skills/stack-grounding/scripts/preflight.py"
 
-# Pack to the gate name that scripts/gates.sh runs for it. None: not wired yet (reason in NOT_WIRED).
+# Pack to its gate name in scripts/gates.sh. None: not wired yet (reason in NOT_WIRED).
 GATE_OF: dict[str, str | None] = {
     "core": "core",
     "layout": "layout",
