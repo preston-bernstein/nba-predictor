@@ -119,6 +119,9 @@ jobs:
           ssh-private-key: ${{ secrets.FLEET_LOGGING_DEPLOY_KEY }}
       - name: Run the Python gate
         run: bash scripts/gates.sh run py
+      - name: Run the core logic gate
+        # lint-imports comes from the uv environment (import-linter is a dev dependency).
+        run: uv run --locked bash scripts/core-logic-validate.sh .
 
   gate:
     name: gate-${{ matrix.gate }}

@@ -23,7 +23,7 @@ A Python 3.12 FastAPI service that serves NBA win probabilities. A pipeline in t
 
 ## Packs that apply
 
-core, python-uv, docker, shell, github-actions, writing, logging, layout, repo-governance and supply-chain. Not yet wired: core-logic (own change) and git-workflow (waits for the agent-config fix after 1.2.2). Pack rules live in the shared gate bundle, not in this file. Run the gates to see them.
+core, python-uv, docker, shell, github-actions, writing, logging, layout, repo-governance, supply-chain and core-logic. Not yet wired: git-workflow (waits for the agent-config fix after 1.2.2). Pack rules live in the shared gate bundle, not in this file. Run the gates to see them.
 
 ## Rules
 
