@@ -48,7 +48,7 @@ def test_patches_the_base_image_packages_that_trivy_flags() -> None:
     run = re.search(r"^RUN apt-get update.*?(?=^\S)", text, flags=re.MULTILINE | re.DOTALL)
     assert run, "no RUN layer that patches the base image"
     layer = run.group(0)
-    for package in ("libc6", "libssl3t64", "openssl", "libzstd1"):
+    for package in ("libc6", "libssl3t64", "openssl", "libzstd1", "login.defs", "passwd"):
         assert package in layer, f"{package} is not upgraded"
     assert "--only-upgrade" in layer
     assert "rm -rf /var/lib/apt/lists" in layer
