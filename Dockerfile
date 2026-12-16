@@ -10,7 +10,7 @@ WORKDIR /work
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends --only-upgrade \
-        libc6 libc-bin libssl3t64 openssl openssl-provider-legacy libzstd1 \
+        libc6 libc-bin libssl3t64 openssl openssl-provider-legacy libzstd1 login.defs passwd \
     && rm -rf /var/lib/apt/lists/*
 
 RUN useradd --create-home --uid 1000 app && chown app:app /work

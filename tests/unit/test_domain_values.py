@@ -1,6 +1,7 @@
 """Exact-value tests for the domain core, so a changed constant or operator fails a test."""
 
 import math
+from typing import Any
 
 import pandas as pd
 import pytest
@@ -283,8 +284,9 @@ def test_canonical_name_messages_and_values() -> None:
     assert canonical_name(" nyk ") == "NEW YORK KNICKS"
     with pytest.raises(TeamNormalizeError, match=r"^Code must be a non-empty string\.$"):
         canonical_name("  ")
+    not_a_string: Any = None
     with pytest.raises(TeamNormalizeError, match=r"^Code must be a non-empty string\.$"):
-        canonical_name(None)  # type: ignore[arg-type]
+        canonical_name(not_a_string)
     with pytest.raises(TeamNormalizeError, match=r"^Unknown team code 'ZZZ'\.$"):
         canonical_name("ZZZ")
 
