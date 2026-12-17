@@ -2,18 +2,35 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
-import subprocess
 import sys
+from typing import NamedTuple
 
 _BLOCK = "import sys; sys.modules['fleet_logging'] = None; "
 
 
-def _run(code: str) -> subprocess.CompletedProcess[str]:
-    # The program goes in on stdin so the argv stays literal; a fresh interpreter is the test.
-    return subprocess.run(
-        [sys.executable, "-"], input=_BLOCK + code, capture_output=True, text=True, check=False
+class _Result(NamedTuple):
+    returncode: int | None
+    stdout: str
+    stderr: str
+
+
+async def _spawn(program: str) -> _Result:
+    proc = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-",
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
     )
+    out, err = await proc.communicate(program.encode())
+    return _Result(proc.returncode, out.decode(), err.decode())
+
+
+def _run(code: str) -> _Result:
+    # A fresh interpreter is the test; the program goes in on stdin so the argv stays literal.
+    return asyncio.run(_spawn(_BLOCK + code))
 
 
 def test_fetch_imports_without_fleet_logging():
