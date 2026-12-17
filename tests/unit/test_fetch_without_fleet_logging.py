@@ -10,8 +10,9 @@ _BLOCK = "import sys; sys.modules['fleet_logging'] = None; "
 
 
 def _run(code: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(  # noqa: S603 -- no other option: ruff flags any non-literal argv, and a fresh interpreter is the test
-        [sys.executable, "-c", _BLOCK + code], capture_output=True, text=True, check=False
+    # The program goes in on stdin so the argv stays literal; a fresh interpreter is the test.
+    return subprocess.run(
+        [sys.executable, "-"], input=_BLOCK + code, capture_output=True, text=True, check=False
     )
 
 
