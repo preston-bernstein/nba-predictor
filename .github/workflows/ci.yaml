@@ -206,18 +206,6 @@ jobs:
       - name: Run the supply chain gate
         run: bash scripts/gates.sh run supply-chain
 
-  gate-observability:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Run obs-check
-        # obs-check.py has no gates.sh name yet; it needs PyYAML, which the runner's python3 has.
-        run: python3 "$(bash scripts/gates.sh path)/obs-check.py" .
-
   image-scan:
     runs-on: ubuntu-latest
     timeout-minutes: 20

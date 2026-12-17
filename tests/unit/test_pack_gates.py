@@ -59,12 +59,24 @@ def test_each_wired_pack_has_a_step(where: str, pack: str, gate: str) -> None:
 
 
 @pytest.mark.parametrize("where", ["pre-commit", "ci"])
-def test_logging_pack_runs_obs_check(where: str) -> None:
-    assert "obs-check.py" in where_text(where), f"{where} does not run obs-check.py"
+def test_logging_gate_runs_obs_check_once(where: str) -> None:
+    """Bundle 1.3.6 made the logging gate run obs-check, so a second step runs it twice."""
+    text = where_text(where)
+    assert "logging" in gates_named_in_runs(text), f"{where} does not run the logging gate"
+    assert "obs-check.py" not in text, f"{where} runs obs-check.py as a second step"
+
+
+def test_gates_pin_is_new_enough_for_logging_to_run_obs_check() -> None:
+    pin_text = (REPO / ".gates-pin").read_text()
+    match = re.search(r"^GATES_VERSION=(\d+)\.(\d+)\.(\d+)$", pin_text, re.MULTILINE)
+    assert match, ".gates-pin has no GATES_VERSION"
+    assert tuple(int(part) for part in match.groups()) >= (1, 3, 6)
 
 
 @pytest.mark.skipif(not PREFLIGHT.exists(), reason="needs the agent-config checkout")
 def test_every_pack_preflight_reports_is_in_the_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    # preflight.py imports pack_index from its own folder, so put that folder on the import path.
+    monkeypatch.syspath_prepend(str(PREFLIGHT.parent))
     monkeypatch.setattr(sys, "argv", [str(PREFLIGHT), str(REPO), "--packs"])
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.suppress(SystemExit):
