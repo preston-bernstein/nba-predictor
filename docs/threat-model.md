@@ -72,7 +72,6 @@ It runs in a private cluster, and the deployment manifests live outside this rep
 
 ## Known gaps outside the threats above
 - `.trivyignore` still waives the missing-user finding, but `Dockerfile` now has a `USER` line. Check whether the waiver can go. Low.
-- `.supply-chain-allow` waives the license check for `uv.lock`. Low.
 
 ## What this model does not cover
 - The private deployment repo, the cluster and the network around the service. Review those on their own.
