@@ -5,7 +5,7 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 bash scripts/gates.sh run core gha shell docker py writing logging layout repo-governance supply-chain
-# core-logic has no gates.sh name yet. lint-imports comes from the uv environment (import-linter is a dev dependency).
-uv run --locked bash scripts/core-logic-validate.sh .
-# git-workflow has no gates.sh name yet. commitlint comes from: npm ci --prefix .ci/gate-tools
-PATH="$PWD/.ci/gate-tools/node_modules/.bin:$PATH" bash scripts/git-workflow-validate.sh .
+# lint-imports comes from the uv environment (import-linter is a dev dependency).
+uv run --locked bash scripts/gates.sh run core-logic
+# commitlint must be on PATH (brew install commitlint, or npm i -g @commitlint/cli).
+bash scripts/gates.sh run git-workflow -- .

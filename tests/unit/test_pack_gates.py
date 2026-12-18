@@ -14,7 +14,7 @@ HOOK = REPO / ".githooks" / "pre-commit"
 WORKFLOWS = REPO / ".github" / "workflows"
 PREFLIGHT = Path.home() / "dev/agent-config/skills/stack-grounding/scripts/preflight.py"
 
-# Pack to its gate name in scripts/gates.sh, or to a vendored script path.
+# Pack to its gate name in scripts/gates.sh.
 GATE_OF: dict[str, str] = {
     "core": "core",
     "layout": "layout",
@@ -26,8 +26,8 @@ GATE_OF: dict[str, str] = {
     "python-uv": "py",
     "logging": "logging",
     "shell": "shell",
-    "core-logic": "scripts/core-logic-validate.sh",
-    "git-workflow": "scripts/git-workflow-validate.sh",
+    "core-logic": "core-logic",
+    "git-workflow": "git-workflow",
 }
 
 
