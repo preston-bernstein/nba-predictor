@@ -5,11 +5,11 @@ A Python 3.12 FastAPI service that serves NBA win probabilities. A pipeline in t
 
 ## Commands
 
-- Set up once per clone: `uv sync --locked`, `npm ci --prefix .ci/gate-tools` (commitlint for the git-workflow gate), then `git config core.hooksPath .githooks`. One dependency comes from a private GitHub repo over SSH, so the install needs that access.
+- Set up once per clone: `uv sync --locked`, install commitlint (`brew install commitlint`) for the git-workflow gate, then `git config core.hooksPath .githooks`. One dependency comes from a private GitHub repo over SSH, so the install needs that access.
 - Test: `OFFLINE=1 make test`. Without `OFFLINE=1`, a missing model makes `make` scrape the web first.
 - Local check: `OFFLINE=1 make check` (format, lint, mypy, tests with the coverage gate). Single steps: `make lint`, `make type`, `make fmt`.
 - Pipeline: `make pipeline` (fetch, features, train). Serve: `make serve`.
-- The gates: `bash scripts/gates.sh run core gha shell docker py writing logging layout repo-governance supply-chain`. CI runs the same gates. The first run downloads the bundle pinned in `.gates-pin`.
+- The gates: `bash scripts/gates.sh run core gha shell docker py writing logging layout repo-governance supply-chain`, then `uv run --locked bash scripts/gates.sh run core-logic` and `bash scripts/gates.sh run git-workflow -- .`. CI runs the same gates. The first run downloads the bundle pinned in `.gates-pin`.
 - Never commit with `--no-verify`.
 
 ## Layout
@@ -33,7 +33,7 @@ core, python-uv, docker, shell, github-actions, writing, logging, layout, repo-g
 - Log through `src/nba_predictor/observability/logging.py`. No bare `print(`. Never log secrets.
 - Pin every Docker image by version and digest. The final stage runs as a non-root numeric `USER`.
 - Pin every GitHub Action to a full SHA, with `persist-credentials: false` on checkout.
-- Waivers (`.layout-allow`, `.supply-chain-allow`) each need a reason and may only shrink. Never edit a limit to make a run pass. Fix the code.
+- Commit `.license-manifest.json` with `uv.lock`: regenerate it with `supply-chain-licenses.py uv` after `uv sync --all-groups --frozen`. The repo has no waiver files. Never edit a limit to make a run pass. Fix the code.
 
 ## Traps
 

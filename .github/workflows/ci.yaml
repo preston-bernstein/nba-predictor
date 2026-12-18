@@ -121,7 +121,7 @@ jobs:
         run: bash scripts/gates.sh run py
       - name: Run the core logic gate
         # lint-imports comes from the uv environment (import-linter is a dev dependency).
-        run: uv run --locked bash scripts/core-logic-validate.sh .
+        run: uv run --locked bash scripts/gates.sh run core-logic
 
   gate:
     name: gate-${{ matrix.gate }}
@@ -170,12 +170,12 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
         run: git switch -c "$HEAD_REF"
       - name: Install commitlint
-        run: npm ci --prefix .ci/gate-tools --ignore-scripts --no-audit --no-fund
+        run: bash scripts/gates.sh install git-workflow
       - name: Run the git workflow gate
         env:
           GITWF_PR_TITLE: ${{ github.event.pull_request.title }}
           GITWF_PR_BASE: ${{ github.base_ref }}
-        run: PATH="$PWD/.ci/gate-tools/node_modules/.bin:$PATH" bash scripts/git-workflow-validate.sh .
+        run: bash scripts/gates.sh run git-workflow -- .
 
   gate-supply-chain:
     runs-on: ubuntu-latest
