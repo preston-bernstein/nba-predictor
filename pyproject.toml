@@ -129,10 +129,17 @@ fail_under = 0
 directory = "coverage_html"
 show_contexts = true
 
-# Dead-code check (python-uv pack). A name used only by a framework or by reflection goes in scripts/vulture_allow.py with a comment saying why.
+# Dead-code check (python-uv pack). A name that only a framework or reflection uses goes here, with the reason.
 [tool.vulture]
-paths = ["src", "scripts/vulture_allow.py"]
+paths = ["src"]
 min_confidence = 60
+# FastAPI calls these through its decorators.
+ignore_decorators = ["@router.*", "@app.exception_handler"]
+ignore_names = [
+  "format", # logging.Formatter hook the stdlib calls
+  "model_config", # pydantic reads it
+  "ok", "delta_off", "delta_def", "delta_rest", "delta_elo", "as_of", "prob_home_win", # pydantic response fields
+]
 
 [tool.uv]
 exclude-newer = "7 days"
