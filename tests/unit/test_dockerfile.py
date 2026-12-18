@@ -32,7 +32,7 @@ def test_installs_no_dev_dependencies_and_no_build_tools() -> None:
     for tool in ("build-essential", "git", "curl"):
         assert tool not in text, f"{tool} does not belong in the production image"
     # apt-get is allowed only to upgrade packages the base image already has.
-    for line in re.findall(r"apt-get\s+(?!update)\S+.*", text):
+    for line in re.findall(r"apt-get\s+(?:-o\s+\S+\s+)*install\b.*", text):
         assert "--only-upgrade" in line, "apt-get may only upgrade, never add packages"
 
 
@@ -45,7 +45,8 @@ def test_starts_the_service_on_port_5000() -> None:
 def test_patches_the_base_image_packages_that_trivy_flags() -> None:
     """The slim base lags Debian security fixes, so CI's fixable-HIGH scan needs this layer."""
     text = _text()
-    run = re.search(r"^RUN apt-get update.*?(?=^\S)", text, flags=re.MULTILINE | re.DOTALL)
+    patch = r"^RUN apt-get (?:-o \S+ )*update.*?(?=^\S)"
+    run = re.search(patch, text, flags=re.MULTILINE | re.DOTALL)
     assert run, "no RUN layer that patches the base image"
     layer = run.group(0)
     for package in ("libc6", "libssl3t64", "openssl", "libzstd1", "login.defs", "passwd"):
@@ -53,3 +54,16 @@ def test_patches_the_base_image_packages_that_trivy_flags() -> None:
     assert "--only-upgrade" in layer
     assert "rm -rf /var/lib/apt/lists" in layer
     assert text.index(layer) < text.index("\nUSER "), "the patch layer must run before USER"
+
+
+def test_apt_upgrades_are_pinned_from_a_snapshot_archive_not_waived() -> None:
+    """A plain pin breaks on the next Debian release, so apt reads a fixed snapshot."""
+    text = _text()
+    assert "hadolint ignore" not in text
+    assert re.search(r"snapshot\.debian\.org/archive/debian/\$\{DEBIAN_SNAPSHOT\}/", text)
+    assert re.search(r"snapshot\.debian\.org/archive/debian-security/\$\{DEBIAN_SNAPSHOT\}/", text)
+    install = re.search(r"apt-get install[^\n]*\\\n((?:\s+\S+.*\\\n)+)", text)
+    assert install, "no apt-get install layer"
+    lines = install.group(1).replace("\\", "").splitlines()
+    packages = [word for line in lines for word in line.split()]
+    assert packages and all("=" in package for package in packages)

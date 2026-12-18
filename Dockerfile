@@ -5,12 +5,20 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
 WORKDIR /work
 
-# The slim base lags Debian security fixes. Upgrade only the packages Trivy flags (fixable HIGH); drop this layer once
-# the base digest carries the fixes. Versions float on purpose: pinning them would block the next fix.
-# hadolint ignore=DL3008
-RUN apt-get update \
+# The slim base lags Debian security fixes, so this layer upgrades only the packages Trivy flags (fixable HIGH). Drop the
+# layer once the base digest carries the fixes. apt reads a snapshot.debian.org archive newer than the base image, and the
+# pins come from that same snapshot, so they stay installable after Debian ships the next update. To take newer fixes,
+# move DEBIAN_SNAPSHOT and every pin together.
+ARG DEBIAN_SNAPSHOT=20261217T120000Z
+RUN rm -f /etc/apt/sources.list.d/debian.sources \
+ && printf '%s\n' \
+      "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}/ trixie main" \
+      "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}/ trixie-updates main" \
+      "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/${DEBIAN_SNAPSHOT}/ trixie-security main" \
+      > /etc/apt/sources.list
+RUN apt-get -o Acquire::Retries=5 update \
     && apt-get install -y --no-install-recommends --only-upgrade \
-        libc6 libc-bin libssl3t64 openssl openssl-provider-legacy libzstd1 login.defs passwd \
+        libc-bin=2.41-12+deb13u6 libc6=2.41-12+deb13u6 libssl3t64=3.5.10-1~deb13u1 libzstd1=1.5.7+dfsg-1+deb13u1 login.defs=1:4.17.5-0+deb13u1 openssl=3.5.10-1~deb13u1 openssl-provider-legacy=3.5.10-1~deb13u1 passwd=1:4.17.5-0+deb13u1 \
     && rm -rf /var/lib/apt/lists/*
 
 RUN useradd --create-home --uid 1000 app && chown app:app /work
