@@ -1,4 +1,4 @@
-"""Every stack pack this repo uses has a gate step in the pre-commit hook and in CI."""
+"""The pre-commit hook and CI run every gate whose pack matches this repo."""
 
 import contextlib
 import io
@@ -31,46 +31,23 @@ GATE_OF: dict[str, str] = {
 }
 
 
-def gates_named_in_runs(text: str) -> set[str]:
-    """Gate names after `gates.sh run`, plus the names in a CI matrix `gate: [...]` list."""
-    names: set[str] = set()
-    for line in re.findall(r"gates\.sh run ([^\n]*)", text):
-        names.update(line.split())
-    for listed in re.findall(r"gate: \[([^\]]*)\]", text):
-        names.update(item.strip() for item in listed.split(","))
-    return names
+def test_pre_commit_hook_runs_every_matching_gate() -> None:
+    assert 'gates.sh" run --matching' in HOOK.read_text()
 
 
-def ci_text() -> str:
-    """Every workflow file: the gates are spread over ci.yaml and workflow-lint.yml."""
-    return "\n".join(path.read_text() for path in sorted(WORKFLOWS.glob("*.y*ml")))
+def test_ci_runs_every_matching_gate_through_the_reusable_workflow() -> None:
+    text = (WORKFLOWS / "gates.yml").read_text()
+    reusable = r"uses: preston-bernstein/ci-workflows/\.github/workflows/gates\.yml@[0-9a-f]{40}"
+    assert re.search(reusable, text)
 
 
-def where_text(where: str) -> str:
-    return HOOK.read_text() if where == "pre-commit" else ci_text()
-
-
-@pytest.mark.parametrize("where", ["pre-commit", "ci"])
-@pytest.mark.parametrize(("pack", "gate"), sorted(GATE_OF.items()))
-def test_each_wired_pack_has_a_step(where: str, pack: str, gate: str) -> None:
-    text = where_text(where)
-    found = gate in text if gate.startswith("scripts/") else gate in gates_named_in_runs(text)
-    assert found, f"{where} has no step for the {pack} pack"
-
-
-@pytest.mark.parametrize("where", ["pre-commit", "ci"])
-def test_logging_gate_runs_obs_check_once(where: str) -> None:
-    """Bundle 1.3.6 made the logging gate run obs-check, so a second step runs it twice."""
-    text = where_text(where)
-    assert "logging" in gates_named_in_runs(text), f"{where} does not run the logging gate"
-    assert "obs-check.py" not in text, f"{where} runs obs-check.py as a second step"
-
-
-def test_gates_pin_is_new_enough_for_logging_to_run_obs_check() -> None:
-    pin_text = (REPO / ".gates-pin").read_text()
-    match = re.search(r"^GATES_VERSION=(\d+)\.(\d+)\.(\d+)$", pin_text, re.MULTILINE)
-    assert match, ".gates-pin has no GATES_VERSION"
-    assert tuple(int(part) for part in match.groups()) >= (1, 3, 6)
+def test_workflow_sha_matches_the_gate_pin() -> None:
+    """gates.sh run --matching fails when they differ; this fails earlier, on the dev machine."""
+    uses = re.search(r"gates\.yml@([0-9a-f]{40})", (WORKFLOWS / "gates.yml").read_text())
+    pin = re.search(r"^GATES_SHA=([0-9a-f]{40})$", (REPO / ".gates-pin").read_text(), re.MULTILINE)
+    assert uses
+    assert pin
+    assert uses.group(1) == pin.group(1)
 
 
 @pytest.mark.skipif(not PREFLIGHT.exists(), reason="needs the agent-config checkout")

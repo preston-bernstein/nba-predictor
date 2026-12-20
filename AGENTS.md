@@ -9,7 +9,7 @@ A Python 3.12 FastAPI service that serves NBA win probabilities. A pipeline in t
 - Test: `OFFLINE=1 make test`. Without `OFFLINE=1`, a missing model makes `make` scrape the web first.
 - Local check: `OFFLINE=1 make check` (format, lint, mypy, tests with the coverage gate). Single steps: `make lint`, `make type`, `make fmt`.
 - Pipeline: `make pipeline` (fetch, features, train). Serve: `make serve`.
-- The gates: `bash scripts/gates.sh run core gha shell docker py writing logging layout repo-governance supply-chain`, then `uv run --locked bash scripts/gates.sh run core-logic` and `bash scripts/gates.sh run git-workflow -- .`. CI runs the same gates. The first run downloads the bundle pinned in `.gates-pin`.
+- The gates: `bash scripts/gates.sh run --matching` runs every gate whose pack matches this repo. CI runs the same through the reusable workflow in `.github/workflows/gates.yml`. The first run downloads the bundle pinned in `.gates-pin`. Run `uv sync --locked` first, so the core-logic and py gates find their tools.
 - Never commit with `--no-verify`.
 
 ## Layout

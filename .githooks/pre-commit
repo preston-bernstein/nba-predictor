@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
-# Shared pre-commit hook. Run once per clone: git config core.hooksPath .githooks
-# It runs the same gates as CI, because a hook can be skipped and CI cannot.
+# Run the gates. Enable once per clone: git config core.hooksPath .githooks
+# CI runs the same gates, because a hook can be skipped.
 set -euo pipefail
-
-cd "$(git rev-parse --show-toplevel)"
-bash scripts/gates.sh run core gha shell docker py writing logging layout repo-governance supply-chain
-# lint-imports comes from the uv environment (import-linter is a dev dependency).
-uv run --locked bash scripts/gates.sh run core-logic
-# commitlint must be on PATH (brew install commitlint, or npm i -g @commitlint/cli).
-bash scripts/gates.sh run git-workflow -- .
+root="$(git rev-parse --show-toplevel)"
+bash "$root/scripts/gates.sh" run --matching

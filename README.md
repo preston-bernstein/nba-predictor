@@ -88,10 +88,10 @@ OFFLINE=1 make check     # fmt + lint + type + coverage gate (95%)
 
 Coverage runs produce HTML and XML reports. Use `make cov-open` or `make test-cov-diff` for deeper inspection. `make clean` deletes `data_cache/` and `artifacts/`.
 
-CI (`.github/workflows/ci.yaml`) runs lint, the tests with a 95% coverage gate, a 90% gate on changed lines for pull requests, and the shared gates core, py, shell, docker, writing and logging (the `gha` gate runs in `workflow-lint.yml`). The gate scripts come from `preston-bernstein/ci-workflows` at the commit in `.gates-pin`. To run them locally:
+CI (`.github/workflows/ci.yaml`) runs lint, the tests with a 95% coverage gate, a 90% gate on changed lines for pull requests, and `image-scan`. The shared stack-pack gates run in `gates.yml`, which calls the reusable workflow in `preston-bernstein/ci-workflows`. The gate scripts come from `preston-bernstein/ci-workflows` at the commit in `.gates-pin`. To run them locally:
 
 ```bash
-bash scripts/gates.sh run core gha shell docker py writing logging
+bash scripts/gates.sh run --matching
 ```
 
 The git hook in `.githooks/pre-commit` runs the same command.
