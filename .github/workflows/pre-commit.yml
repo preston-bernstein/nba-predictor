@@ -33,10 +33,8 @@ jobs:
           path: ~/.cache/pre-commit
           key: ${{ runner.os }}-precommit-${{ hashFiles('.pre-commit-config.yaml') }}
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-      - name: Load fleet-logging deploy key
-        uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
-        with:
-          ssh-private-key: ${{ secrets.FLEET_LOGGING_DEPLOY_KEY }}
+      - name: Fetch the public fleet-logging dependency over HTTPS
+        run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
       - name: Install project and dev group (the pytest hook runs in this environment)
         run: |
           uv sync --locked

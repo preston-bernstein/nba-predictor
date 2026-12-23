@@ -41,10 +41,8 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Load fleet-logging deploy key
-        uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
-        with:
-          ssh-private-key: ${{ secrets.FLEET_LOGGING_DEPLOY_KEY }}
+      - name: Fetch the public fleet-logging dependency over HTTPS
+        run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
 
       - name: Install dependencies from uv.lock
         run: |
@@ -113,10 +111,8 @@ jobs:
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
-      - name: Load fleet-logging deploy key
-        uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
-        with:
-          ssh-private-key: ${{ secrets.FLEET_LOGGING_DEPLOY_KEY }}
+      - name: Fetch the public fleet-logging dependency over HTTPS
+        run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
       - name: Run the Python gate
         run: bash scripts/gates.sh run py
       - name: Run the core logic gate
