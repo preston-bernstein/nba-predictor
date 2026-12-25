@@ -23,16 +23,3 @@ permissions:
 jobs:
   lint:
     uses: preston-bernstein/ci-workflows/.github/workflows/actions-lint.yml@980585f4e9c3c1ef982cb934e153f925121fe0c0 # v1
-
-  gate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install gate tools
-        run: bash scripts/gates.sh install gha
-      - name: Run the GitHub Actions gate
-        run: bash scripts/gates.sh run gha

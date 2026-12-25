@@ -1,0 +1,20 @@
+name: gates
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gates-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    # Runs every stack-pack gate whose detect rule matches this repo. The pack list comes from the bundle in .gates-pin.
+    uses: preston-bernstein/ci-workflows/.github/workflows/gates.yml@847e8b5e03db734fb7f4ed7a8fd533b897cabe9b # gates-v1.4.6
+    permissions:
+      contents: read
