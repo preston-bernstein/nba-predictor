@@ -10,7 +10,7 @@ It runs in a private cluster, and the deployment manifests live outside this rep
 - Model file, `artifacts/model.joblib`: a pickle the service loads and runs. Whoever can write it runs code in the service.
 - Games cache, `data_cache/games.csv`: the history behind every prediction. Wrong rows give wrong odds.
 - Prediction integrity: the downstream web app shows these numbers as if they were true.
-- CI secrets: a deploy key for the private logging dependency and a coverage upload token, both GitHub Actions secrets.
+- CI secrets: a coverage upload token, a GitHub Actions secret. The logging dependency is public and is fetched over HTTPS with no credential.
 - Repo integrity: `main`, the workflows and `uv.lock` decide what gets built into the image.
 - Private infra details: this repo is public, so addresses and names must never land in it.
 - Service availability: one replica serves all callers.
