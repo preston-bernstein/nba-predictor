@@ -86,7 +86,7 @@ ignore = []
 known-first-party = ["nba_predictor"]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.15"
 files = ["src"]
 check_untyped_defs = true
 disallow_untyped_defs = true
