@@ -1,7 +1,7 @@
 <!-- last-reviewed: 2026-12-13 -->
 # Agent guide: nba-predictor
 
-A Python 3.12 FastAPI service that serves NBA win probabilities. A pipeline in the same repo scrapes Basketball-Reference, builds features and trains the model. The service reads only the cached CSVs in `data_cache/` and the model files in `artifacts/`. `README.md` has the endpoints and the pipeline steps.
+A Python 3.15 FastAPI service that serves NBA win probabilities. A pipeline in the same repo scrapes Basketball-Reference, builds features and trains the model. The service reads only the cached CSVs in `data_cache/` and the model files in `artifacts/`. `README.md` has the endpoints and the pipeline steps.
 
 ## Commands
 

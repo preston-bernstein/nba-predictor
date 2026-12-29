@@ -1,8 +1,8 @@
 # NBA predictor
 
-[![CI](https://github.com/preston-bernstein/nba-predictor/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/preston-bernstein/nba-predictor/actions/workflows/ci.yaml) [![Coverage](https://codecov.io/gh/preston-bernstein/nba-predictor/branch/main/graph/badge.svg)](https://codecov.io/gh/preston-bernstein/nba-predictor) [![Python](https://img.shields.io/badge/python-3.12-blue)](pyproject.toml) [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![CI](https://github.com/preston-bernstein/nba-predictor/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/preston-bernstein/nba-predictor/actions/workflows/ci.yaml) [![Coverage](https://codecov.io/gh/preston-bernstein/nba-predictor/branch/main/graph/badge.svg)](https://codecov.io/gh/preston-bernstein/nba-predictor) [![Python](https://img.shields.io/badge/python-3.15-blue)](pyproject.toml) [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Python 3.12 service that serves NBA win probabilities over HTTP (FastAPI). A pipeline in the same repo scrapes Basketball-Reference, builds features, and trains the model. The service reads only the cached CSVs in `data_cache/` and the model files in `artifacts/`.
+Python 3.15 service that serves NBA win probabilities over HTTP (FastAPI). A pipeline in the same repo scrapes Basketball-Reference, builds features, and trains the model. The service reads only the cached CSVs in `data_cache/` and the model files in `artifacts/`.
 
 ## Where it runs
 
