@@ -8,9 +8,9 @@ name: Workflow lint
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/**', '.github/actions/**', '.github/dependabot.yml']
+    paths: ['.github/workflows/**', '.github/actions/**']
   pull_request:
-    paths: ['.github/workflows/**', '.github/actions/**', '.github/dependabot.yml']
+    paths: ['.github/workflows/**', '.github/actions/**']
   workflow_dispatch:
 
 concurrency:
